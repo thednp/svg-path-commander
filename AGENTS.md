@@ -29,22 +29,12 @@ The benchmark harness measures with `performance.now()` and reports the median a
 runs; it only rewrites the README when `--write` is passed, so a plain `vpr bench` leaves the
 working tree clean.
 
-Deno equivalents (via `deno.json`):
-
-```bash
-deno task test       # vitest run
-deno task lint       # deno lint src
-deno task check      # deno check src (no --sloppy-imports needed)
-deno task format     # deno fmt src
-deno publish --dry-run --allow-dirty   # JSR dry run
-```
-
 ## CI Workflows
 
 The GitHub Actions workflows are driven by Vite+; they use the `voidzero-dev/setup-vp` action (pinned to the exact release that ships with the pinned Vite+ version — never the frozen `v1` tag), which installs the `vp`/`vpr`/`vpx` binaries, the Node.js runtime, the package manager and the dependency cache.
 
 - `.github/workflows/ci.yml` — runs on pushes and pull requests; `vpr lint`, `vpr build` and `vpr test` (with `vp exec playwright install` for the browsers), then uploads the coverage report to Coveralls.
-- `.github/workflows/publish.yml` — runs on a published GitHub Release; sets up Deno as well, then publishes to npm with `vp pm publish` (provenance, `--ignore-scripts` so the release is built from the committed sources instead of the `prepublishOnly` dependency bump) and to JSR with `deno publish --allow-dirty` (the build step regenerates the committed `dist/` and `docs/` artifacts).
+- `.github/workflows/publish.yml` — runs on a published GitHub Release; sets up Deno as well, then publishes to npm with `vp pm publish` (provenance, `--ignore-scripts` so the release is built from the committed sources instead of the `prepublishOnly` dependency bump) the build step regenerates the committed `dist/` and `docs/` artifacts.
 - `.github/workflows/codeql.yml` — CodeQL analysis; the build step uses `vpr build` so the job has the same toolchain as the other workflows.
 
 Keep the `paths` filters of all three workflows in sync when adding a file that affects the build, the tests or the toolchain.
@@ -55,8 +45,7 @@ Keep the `paths` filters of all three workflows in sync when adding a file that 
 - **Package manager:** vite-plus aka vp — dependencies are pinned through the `catalog:` in `pnpm-workspace.yaml`
 - **Build:** tsdown via `vp pack` (ESM + UMD outputs), wired through `vite.config.ts`
 - **Test:** Vitest 5 in **browser mode** (Playwright + Chromium, headless) + Istanbul coverage (`test/class.test.ts`, `test/static.test.ts`)
-- **Lint/Format:** Vite+ (oxlint / oxfmt via `vp lint src` and `vp fmt src`) — not Deno; `deno lint` / `deno fmt` still gate the JSR publish
-- **JSR:** `deno.json` publishes as `@thednp/svg-path-commander` — `deno check src`, `deno lint src` and `deno publish --dry-run --allow-dirty` must all pass
+- **Lint/Format:** Vite+ (oxlint / oxfmt via `vp lint src` and `vp fmt src`);
 - **Dependency:** `@thednp/dommatrix` `^3.1.4` (DOMMatrix shim)
 
 ## Source Structure (`src/`)
@@ -88,7 +77,7 @@ The library ships two entry points:
 The utility entry includes the morphing and intersection tools through the internal `src/morph.ts` and
 `src/intersect.ts` barrels. The class holds every engine as a static field (`static equalize = equalize;`),
 so the main entry always includes those implementations. A bundler drops the unused standalone exports
-from the utility entry. The package and JSR exports maps must expose the same two entry points.
+from the utility entry.
 
 The curve-preserving simplification lives in `process/` and is built from five modules:
 
@@ -161,8 +150,7 @@ A third one answers the frame of the path at a given length:
 | `util/segmentFrame.ts` | The point, the unit tangent, the unit normal and the angle of a segment |
 
 All three are internal — they are not re-exported from `src/util.ts`, and a new public export has
-to be added to `src/util.ts` **and** to the `exports` map in `deno.json` (the JSR package has its
-own map).
+to be added to `src/util.ts`.
 
 ## Code Conventions
 
@@ -177,7 +165,7 @@ own map).
 
 - **No comments** unless explicitly asked
 - Run `vpr format` then `vpr lint:ts` before committing
-- Vite+ formatter and linter enforced (`vp fmt`, `vp lint`); `deno fmt` / `deno lint` still gate the JSR publish
+- Vite+ formatter and linter enforced (`vp fmt`, `vp lint`);
 
 ### TypeScript
 
@@ -259,9 +247,8 @@ another one.
 - `dist/` and `docs/` are committed build artifacts — rebuild them (`vpr build`) with the release
   commit, never separately.
 - Publishing happens from the GitHub Release workflow (`publish.yml`); the npm publish runs with
-  `--ignore-scripts` so the committed sources are what ships, and the JSR publish runs
-  `deno publish --allow-dirty` against the same sources.
-- `prepublishOnly` (`vp up --latest && vpr up:deno && ...`) is a **dependency bump**, not a release
+  `--ignore-scripts` so the committed sources are what ships.
+- `prepublishOnly` (`vp up --latest && vp check && ...`) is a **dependency bump**, not a release
   step — it moves the Vitest pins off the version Vite+ bundles. Keep the `catalog:` pins aligned
   with `vp toolchain vitest` instead.
 

@@ -1,11 +1,12 @@
-**SVGPathCommander** can be installed via NPM, from [JSR](https://jsr.io/@thednp/svg-path-commander), or from the CDN.
+**SVGPathCommander** can be installed via NPM, or from the CDN.
 
 ## NPM
 
 ```sh
 npm install svg-path-commander
-# or pnpm add svg-path-commander
-# or bun add svg-path-commander
+# pnpm add svg-path-commander
+# bun add svg-path-commander
+# vp add svg-path-commander
 ```
 
 The package ships two entry points: an ESM bundle with the class (`svg-path-commander`) and a tree-shakeable utility bundle (`svg-path-commander/util`) with every standalone tool, including the morphing and intersection engines. A UMD bundle for the browser is available at `dist/index.min.js` with the global `SVGPathCommander`.
@@ -14,27 +15,6 @@ The package ships two entry points: an ESM bundle with the class (`svg-path-comm
 import SVGPathCommander from "svg-path-commander";
 import { equalize, getPathBBox, pathsIntersection } from "svg-path-commander/util";
 ```
-
-## JSR
-
-```sh
-deno add jsr:@thednp/svg-path-commander
-```
-
-or
-
-```sh
-npx jsr add @thednp/svg-path-commander
-```
-
-or import the raw TypeScript source directly:
-
-```ts
-import SVGPathCommander from "jsr:@thednp/svg-path-commander";
-```
-
-The utility-tools entry, with the morphing and intersection engines included, is available as
-`jsr:@thednp/svg-path-commander/util`.
 
 ## CDN
 

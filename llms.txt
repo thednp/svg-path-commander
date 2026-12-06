@@ -10,7 +10,6 @@
 - [Changelog](CHANGELOG.md)
 - [Agent Guidance](AGENTS.md)
 - [NPM Package](https://www.npmjs.com/package/svg-path-commander)
-- [JSR Package](https://jsr.io/@thednp/svg-path-commander)
 - [CDN](https://www.jsdelivr.com/package/npm/svg-path-commander)
 
 ## About
@@ -36,9 +35,8 @@
 - serves every geometry query from a shared length table — `getPropertiesAtLength`, `getPointAtLength` and the closest point search are linear in the number of segments instead of quadratic (a 4 000 segment path answers a length query in about half a millisecond and a closest point query in under two milliseconds);
 - has a defined answer for an empty or malformed path: a zeroed bounding box, a `{x:0,y:0}` point, `false`, `undefined` or a synthetic `["M", 0, 0]` segment, depending on the tool — the copy-based path tools leave their source path unchanged; `iterate()` is the explicit in-place helper, and the chainable instance methods intentionally update their instance;
 - is built with [tsdown](https://tsdown.dev), producing an ESM bundle (`index.js`), a UMD bundle (`index.min.js`, global `SVGPathCommander`) and one tree-shakeable utility bundle (`util.js`) into `dist/`;
-- ships two entry points, so a bundle only carries the tools it uses: `svg-path-commander` holds the class, its static methods and the public types, while `svg-path-commander/util` holds every standalone tool, including the morphing and intersection engines; the JSR package has the same utility entry;
+- ships two entry points, so a bundle only carries the tools it uses: `svg-path-commander` holds the class, its static methods and the public types, while `svg-path-commander/util` holds every standalone tool, including the morphing and intersection engines;
 - is performance-oriented: a single-pass fast path for 2D transforms, reduced allocations in the parser and string converter, and benchmarks against [SvgPath](https://github.com/fontello/svgpath) via `vpr bench` (results in the README);
-- is JSR-ready: `deno.json` publishes the raw TypeScript source as `@thednp/svg-path-commander` with clean `deno check` / `deno lint` / `deno publish --dry-run`.
 
 ## Usage
 
