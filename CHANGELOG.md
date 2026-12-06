@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.4.3] - 2026-12-06
+
+- Removed deno/jsr from docs.
+
 ## [2.4.2] - 2026-12-06
 
 - No changes, just confirm truested publishing.
