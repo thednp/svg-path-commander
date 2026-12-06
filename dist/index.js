@@ -1,6 +1,6 @@
 import CSSMatrix from "@thednp/dommatrix";
 // package.json
-var version = "2.4.2";
+var version = "2.4.3";
 // src/math/lineTools.ts
 /**
 * Returns length for line segments (MoveTo, LineTo).
