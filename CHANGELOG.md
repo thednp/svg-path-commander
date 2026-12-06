@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.4.2] - 2026-12-06
+
+- No changes, just confirm truested publishing.
+
 ## [2.4.1] - 2026-12-06
 
 ### Changed

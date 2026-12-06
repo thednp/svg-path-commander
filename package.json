@@ -1,6 +1,6 @@
 {
   "name": "svg-path-commander",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "description": "🛹 Modern TypeScript tools for SVG",
   "keywords": [
     "absolute",
