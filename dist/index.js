@@ -1,11 +1,6 @@
-/*!
-* SVGPathCommander ESM v2.4.0 (http://thednp.github.io/svg-path-commander)
-* Copyright 2026 © thednp
-* Licensed under MIT (https://github.com/thednp/svg-path-commander/blob/master/LICENSE)
-*/
 import CSSMatrix from "@thednp/dommatrix";
 // package.json
-var version = "2.4.0";
+var version = "2.4.1";
 // src/math/lineTools.ts
 /**
 * Returns length for line segments (MoveTo, LineTo).
@@ -1164,7 +1159,7 @@ const paramsCounts = {
 *
 * @internal
 */
-const paramsCountsByCode = new Uint8Array(128);
+const paramsCountsByCode = /* @__PURE__ */ new Uint8Array(128);
 for (const [command, count] of Object.entries(paramsCounts)) {
 	const code = command.charCodeAt(0);
 	paramsCountsByCode[code] = count;
@@ -1365,7 +1360,7 @@ const scanNumber = (str, start, end) => {
 * every single character of a path, and building the list on every call
 * made the tokenizer allocate its way through a path.
 */
-const spaces = new Set([
+const spaces = /* @__PURE__ */ new Set([
 	5760,
 	6158,
 	8192,
@@ -2200,10 +2195,10 @@ const getPathBBox = (pathInput) => {
 	let mx = 0;
 	let my = 0;
 	const { max, min } = Math;
-	let xMin = Infinity;
-	let yMin = Infinity;
-	let xMax = -Infinity;
-	let yMax = -Infinity;
+	let xMin = 1e400;
+	let yMin = 1e400;
+	let xMax = -1e400;
+	let yMax = -1e400;
 	let minX = 0;
 	let minY = 0;
 	let maxX = 0;
@@ -3028,7 +3023,7 @@ const getPropertiesAtPoint = (pathInput, point) => {
 			x: 0,
 			y: 0
 		},
-		distance: Infinity
+		distance: 1e400
 	};
 	const segmentMeasures = measureSegments(path);
 	const table = buildPathLengthTableFromMeasures(segmentMeasures);
@@ -3042,14 +3037,14 @@ const getPropertiesAtPoint = (pathInput, point) => {
 	const scanStep = pathLength ? Math.max(pathLength / maxSamples, Math.min(maxScanStep, pathLength / minSamples)) : maxScanStep;
 	const candidates = [];
 	let bestLength = 0;
-	let bestDistance = Infinity;
+	let bestDistance = 1e400;
 	let bestPoint = {
 		x: 0,
 		y: 0
 	};
-	let previousDistance = Infinity;
+	let previousDistance = 1e400;
 	let lastLength = 0;
-	let lastDistance = Infinity;
+	let lastDistance = 1e400;
 	let lastPoint = {
 		x: 0,
 		y: 0
@@ -3100,8 +3095,8 @@ const getPropertiesAtPoint = (pathInput, point) => {
 			if (afterLength > pathLength) afterLength = isLoop ? afterLength - pathLength : pathLength + 1;
 			const before = beforeLength >= 0 && beforeLength <= pathLength ? getPointAtTable(table, beforeLength) : null;
 			const after = afterLength >= 0 && afterLength <= pathLength ? getPointAtTable(table, afterLength) : null;
-			const beforeDistance = before ? distanceTo(before) : Infinity;
-			const afterDistance = after ? distanceTo(after) : Infinity;
+			const beforeDistance = before ? distanceTo(before) : 1e400;
+			const afterDistance = after ? distanceTo(after) : 1e400;
 			if (before && beforeDistance < distance) {
 				closest = before;
 				length = beforeLength;
@@ -4199,7 +4194,7 @@ const shortenSegment = (segment, normalSegment, params, prevCommand) => {
 * @returns The rounded segment
 */
 const roundSegment = (segment, roundOption) => {
-	const result = new Array(segment.length);
+	const result = Array.from({ length: segment.length });
 	for (let i = 0; i < segment.length; i += 1) result[i] = i === 0 ? segment[0] : roundTo(segment[i], roundOption);
 	return result;
 };
@@ -6162,7 +6157,7 @@ const getBestRotationIndex = (pathA, pathB) => {
 		return a - b;
 	});
 	let bestIndex = 0;
-	let minDistanceSq = Infinity;
+	let minDistanceSq = 1e400;
 	for (const idx of order) {
 		let sumDistSq = firstTerms[idx];
 		if (sumDistSq > minDistanceSq) continue;
@@ -6192,7 +6187,7 @@ function getRotatedPath(pathA, pathB, computedRotations) {
 	if (pathA.length !== pathB.length) throw new TypeError(error + ": paths must have the same number of segments after equalization");
 	if (computedRotations) {
 		let bestIndex = 0;
-		let minDistanceSq = Infinity;
+		let minDistanceSq = 1e400;
 		for (let ri = 0; ri < computedRotations.length; ri++) {
 			const rotation = computedRotations[ri];
 			let sumDistSq = 0;

@@ -1,6 +1,6 @@
 {
   "name": "svg-path-commander",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "🛹 Modern TypeScript tools for SVG",
   "keywords": [
     "absolute",
@@ -62,31 +62,22 @@
     "fix:ts": "vp lint --fix src",
     "lint:ts": "vp lint src",
     "check:ts": "tsc --noEmit",
-    "up:deno": "deno update --latest && deno run -A scripts/update-deno.js",
     "build": "vp pack && vpr copy-docs",
     "copy-docs": "cp dist/index.min.js docs/index.min.js && cp dist/index.min.js.map docs/index.min.js.map",
-    "prepublishOnly": "vp up --latest && vpr up:deno && vpr format && vpr lint:ts && vpr build",
+    "prepublishOnly": "vp up --latest && vpr build && vp check --fix",
     "prepare": "vp config"
   },
   "dependencies": {
-    "@thednp/dommatrix": "^3.1.4"
+    "@thednp/dommatrix": "^3.1.7"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-istanbul": "catalog:",
     "@vitest/ui": "catalog:",
     "happy-dom": "^21.0.4",
-    "playwright": "^1.65.1",
+    "playwright": "^1.65.2",
     "typescript": "^7.0.2",
-    "vite-plus": "catalog:",
-    "vitest": "catalog:"
-  },
-  "catalog": {
-    "vite-plus": "1.7.0",
-    "vitest": "5.1.0",
-    "@vitest/browser-playwright": "5.1.0",
-    "@vitest/coverage-istanbul": "5.1.0",
-    "@vitest/ui": "5.1.0"
+    "vite-plus": "catalog:"
   }
 }

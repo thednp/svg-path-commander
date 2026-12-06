@@ -1,4 +1,4 @@
-name: Publish to npm / jsr
+name: Publish to npm
 
 on:
   release:
@@ -26,16 +26,8 @@ jobs:
           run-install: '{"args":["--frozen-lockfile"]}'
           registry-url: "https://registry.npmjs.org"
 
-      - name: Verify Vite+
-        run: vp --version
-
-      - name: Deno Setup
-        uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
-
       - name: Install Playwright
-        run: vp exec playwright install
+        run: vpx playwright install
 
       - name: Lint
         run: vpr lint
@@ -53,11 +45,3 @@ jobs:
         run: vp pm publish --provenance --access public --no-git-checks -- --ignore-scripts # --access public for new/public packages
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} # Only needed if NOT using trusted publishing
-
-      - name: Publish to jsr
-        # `--allow-dirty` is required because the build step regenerates the
-        # committed `dist/` and `docs/` artifacts.
-        run: deno publish --allow-dirty
-        # env:
-        #   Needed only if JSR OIDC (trusted publishing) is not enabled for this repo
-        #   JSR_TOKEN: ${{ secrets.JSR_TOKEN }}

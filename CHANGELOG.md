@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.4.1] - 2026-12-06
+
+### Changed
+
+- The npm package is built and tested with Vite+ 1.9.0 and Vitest 5.1.2 — the build and test configuration now lives in `vite.config.ts`, and the package depends on `@thednp/dommatrix` `^3.1.7`. The public path API and the `svg-path-commander` and `svg-path-commander/util` entry points are unchanged.
+- The benchmark tables were refreshed with the measurements of 2026-12-06.
+
+### Removed
+
+- JSR publication and the Deno-specific manifests and tasks were removed — the release workflow now publishes to npm only.
+
 ## [2.4.0] - 2026-11-23
 
 ### Breaking

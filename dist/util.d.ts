@@ -1,8 +1,3 @@
-/*!
-* SVGPathCommander UTIL v2.4.0 (http://thednp.github.io/svg-path-commander)
-* Copyright 2026 © thednp
-* Licensed under MIT (https://github.com/thednp/svg-path-commander/blob/master/LICENSE)
-*/
 import CSSMatrix from "@thednp/dommatrix";
 /** The properties of a path segment found by segment lookup utilities. */
 type SegmentProperties = {
