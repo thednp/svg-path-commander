@@ -30,13 +30,13 @@ jobs:
         run: vpx playwright install
 
       - name: Lint
-        run: vpr lint
+        run: vp check
 
       - name: Build
-        run: vpr build
+        run: vp pack
 
       - name: Test
-        run: vpr test
+        run: vp test
 
       # `--ignore-scripts` skips the `prepublishOnly` hook, which updates the
       # dependencies and the lockfiles; the release is built from the committed

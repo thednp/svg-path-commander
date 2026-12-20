@@ -2,39 +2,37 @@
 
 ## Project Overview
 
-SVGPathCommander v2.4.0 — TypeScript library for manipulating SVG `<path>` `d` attributes. Works in browser and Node.js.
+SVGPathCommander v2.4.4 — TypeScript library for manipulating SVG `<path>` `d` attributes. Works in browser and Node.js.
 
 ## Commands
 
 ```bash
 vp install                      # Install dependencies
 vpr dev                         # Serve docs on localhost:3000
+vp check                        # Format check + oxlint + tsc --noEmit (the lint gate)
+vp check --fix                  # Fix formatting and lint issues in place
+vp fmt src                      # Format sources with oxfmt
 vpr test                        # Run all tests (Vitest + Istanbul coverage)
 vpr test:ui                     # Run tests with UI and --watch option
 vpr test:watch                  # Run tests with --watch option
 vpr test -- class.test.ts       # Run a single test file
 vpr test -- -t "Test name"      # Run a single test by name
-vpr bench                       # Benchmark vs svgpath (prints the table; --write updates the README)
-vpr lint                        # oxlint src + tsc --noEmit
-vpr lint:ts                     # oxlint src
-vpr fix:ts                      # oxlint src --fix
-vpr format                      # oxfmt src
+vpx ./scripts/bench.js          # Benchmark vs svgpath (prints the table; --write updates the README)
 vpr build                       # Build with tsdown (vp pack) + copy the bundle to docs/
-vpr check:ts                    # tsc --noEmit (type check only)
 ```
 
-Always run `vpr lint` and `vpr test` after making changes.
+Always run `vp check` and `vpr test` after making changes.
 
 The benchmark harness measures with `performance.now()` and reports the median and the best of 30
-runs; it only rewrites the README when `--write` is passed, so a plain `vpr bench` leaves the
-working tree clean.
+runs; it only rewrites the README when `--write` is passed, so a plain `vpx ./scripts/bench.js`
+leaves the working tree clean.
 
 ## CI Workflows
 
 The GitHub Actions workflows are driven by Vite+; they use the `voidzero-dev/setup-vp` action (pinned to the exact release that ships with the pinned Vite+ version — never the frozen `v1` tag), which installs the `vp`/`vpr`/`vpx` binaries, the Node.js runtime, the package manager and the dependency cache.
 
-- `.github/workflows/ci.yml` — runs on pushes and pull requests; `vpr lint`, `vpr build` and `vpr test` (with `vp exec playwright install` for the browsers), then uploads the coverage report to Coveralls.
-- `.github/workflows/publish.yml` — runs on a published GitHub Release; sets up Deno as well, then publishes to npm with `vp pm publish` (provenance, `--ignore-scripts` so the release is built from the committed sources instead of the `prepublishOnly` dependency bump) the build step regenerates the committed `dist/` and `docs/` artifacts.
+- `.github/workflows/ci.yml` — runs on pushes and pull requests; `vp check`, `vp pack` and `vp test` (with `vp exec playwright install` for the browsers), then uploads the coverage report to Coveralls.
+- `.github/workflows/publish.yml` — runs on a published GitHub Release; `vp check`, `vp pack` and `vp test`, then publishes to npm with `vp pm publish` (provenance, `--ignore-scripts` so the release is built from the committed sources instead of the `prepublishOnly` dependency bump) the build step regenerates the committed `dist/` and `docs/` artifacts.
 - `.github/workflows/codeql.yml` — CodeQL analysis; the build step uses `vpr build` so the job has the same toolchain as the other workflows.
 
 Keep the `paths` filters of all three workflows in sync when adding a file that affects the build, the tests or the toolchain.
@@ -45,8 +43,8 @@ Keep the `paths` filters of all three workflows in sync when adding a file that 
 - **Package manager:** vite-plus aka vp — dependencies are pinned through the `catalog:` in `pnpm-workspace.yaml`
 - **Build:** tsdown via `vp pack` (ESM + UMD outputs), wired through `vite.config.ts`
 - **Test:** Vitest 5 in **browser mode** (Playwright + Chromium, headless) + Istanbul coverage (`test/class.test.ts`, `test/static.test.ts`)
-- **Lint/Format:** Vite+ (oxlint / oxfmt via `vp lint src` and `vp fmt src`);
-- **Dependency:** `@thednp/dommatrix` `^3.1.4` (DOMMatrix shim)
+- **Lint/Format:** Vite+ (oxlint / oxfmt via `vp check` and `vp fmt src`);
+- **Dependency:** `@thednp/dommatrix` `^3.1.7` (DOMMatrix shim)
 
 ## Source Structure (`src/`)
 
@@ -164,7 +162,7 @@ to be added to `src/util.ts`.
 ### Formatting & Linting
 
 - **No comments** unless explicitly asked
-- Run `vpr format` then `vpr lint:ts` before committing
+- Run `vp fmt src` then `vp check` before committing
 - Vite+ formatter and linter enforced (`vp fmt`, `vp lint`);
 
 ### TypeScript
@@ -240,17 +238,15 @@ another one.
 
 ## Releases
 
-- The version lives in `package.json` and is mirrored into `deno.json` — `node scripts/update-deno.js`
-  syncs it (the script rewrites `deno.json` with `JSON.stringify`, so run `deno fmt deno.json` after
-  it to keep the formatting).
+- The version lives in `package.json`.
 - Every release needs a `CHANGELOG.md` entry; the entry lists the _behaviour_, not the commits.
 - `dist/` and `docs/` are committed build artifacts — rebuild them (`vpr build`) with the release
   commit, never separately.
 - Publishing happens from the GitHub Release workflow (`publish.yml`); the npm publish runs with
   `--ignore-scripts` so the committed sources are what ships.
-- `prepublishOnly` (`vp up --latest && vp check && ...`) is a **dependency bump**, not a release
-  step — it moves the Vitest pins off the version Vite+ bundles. Keep the `catalog:` pins aligned
-  with `vp toolchain vitest` instead.
+- `prepublishOnly` (`vp up --latest && vpr build && vp check --fix`) is a **dependency bump**, not a
+  release step — it moves the Vitest pins off the version Vite+ bundles. Keep the `catalog:` pins
+  aligned with `vp toolchain vitest` instead.
 
 <!--VITE PLUS START-->
 

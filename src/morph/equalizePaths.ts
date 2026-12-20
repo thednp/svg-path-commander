@@ -12,8 +12,6 @@ import { matchPathFeatures } from "./matchPaths.ts";
 import { createPlaceholder } from "./createPlaceholder.ts";
 import { normalizePath } from "../process/normalizePath.ts";
 import { reversePath } from "../process/reversePath.ts";
-import { polygonArea } from "../math/polygonTools.ts";
-import { samplePolygon } from "./samplePolygon.ts";
 import { classifyPaths } from "./classifyPaths.ts";
 import { getPathArea } from "../util/getPathArea.ts";
 
@@ -84,8 +82,9 @@ export const equalizePaths = (
   let classified2 = classifyPaths(multiPath2);
 
   if (cfg.reverse === undefined) {
-    const globalArea1 = polygonArea(samplePolygon(p1));
-    const globalArea2 = polygonArea(samplePolygon(p2));
+    // getPathArea uses the opposite winding sign of the legacy polygon area
+    const globalArea1 = -getPathArea(p1);
+    const globalArea2 = -getPathArea(p2);
 
     if (Math.sign(globalArea1) < 0) path1 = reversePath(path1);
     if (Math.sign(globalArea2) < 0) path2 = reversePath(path2);

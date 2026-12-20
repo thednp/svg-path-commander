@@ -1321,6 +1321,9 @@ describe("SVGPathCommander Static Methods", () => {
       expect(getPathSplits(path2, 30)).to.deep.equal([1, 7, 22]);
       expect(getPathSplits(path2, 50)).to.deep.equal([1, 12, 37]);
 
+      const collapsed = parsePathString("M0 0C0 0 0 0 0 0C0 0 0 0 0 0") as unknown as PolylineArray;
+      expect(getPathSplits(collapsed, 4)).to.deep.equal([1, 2, 1]);
+
       try {
         expect(getPathSplits(path, 1));
       } catch (e) {
@@ -1446,6 +1449,33 @@ describe("SVGPathCommander Static Methods", () => {
       expect(eq1.length).to.equal(eq2.length);
       expect(eq1.every((s) => s[0] === "M" || s[0] === "C" || s[0] === "Z")).to.be.true;
       expect(eq2.every((s) => s[0] === "M" || s[0] === "C" || s[0] === "Z")).to.be.true;
+    });
+
+    test(`Can do equalizeSegments with arc paths of the same winding`, () => {
+      const { getDrawDirection, getPathArea } = SVGPathCommander;
+      const rectangle =
+        "M426.671 0h-341.328c-46.937 0-85.343 38.405-85.343 85.345v341.311c0 46.969 38.406 85.344 85.343 85.344h341.328c46.938 0 85.329-38.375 85.329-85.345v-341.31c0-46.94-38.391-85.345-85.329-85.345z";
+      const circle = "M0,256a256,256 0 1,0 512,0a256,256 0 1,0 -512,0";
+
+      expect(Math.sign(getPathArea(rectangle))).to.equal(Math.sign(getPathArea(circle)));
+      expect(getDrawDirection(rectangle)).to.equal(getDrawDirection(circle));
+
+      const [eq1, eq2] = equalizeSegments(rectangle, circle);
+      expect(getDrawDirection(eq1)).to.equal(getDrawDirection(rectangle));
+      expect(getDrawDirection(eq2)).to.equal(getDrawDirection(circle));
+    });
+
+    test(`Can do equalizeSegments with a collapsed path`, () => {
+      const { getDrawDirection } = SVGPathCommander;
+      const point = "M250 450C250 450 250 450 250 450";
+      const triangle = equalizeFixtures.simple.triangle;
+
+      const [eq1, eq2] = equalizeSegments(point, triangle);
+      expect(eq1.length).to.equal(eq2.length);
+      expect(eq1.length).to.equal(5);
+      expect(eq1.every((s) => s[0] === "M" || s[0] === "C" || s[0] === "Z")).to.be.true;
+      expect(eq2.every((s) => s[0] === "M" || s[0] === "C" || s[0] === "Z")).to.be.true;
+      expect(getDrawDirection(eq1)).to.equal(getDrawDirection(eq2));
     });
 
     test(`Can do equalizeSegments complex shapes`, () => {
@@ -1623,6 +1653,21 @@ describe("SVGPathCommander Static Methods", () => {
       const p2 = shapes.initial[3];
       const [eq1, eq2] = equalizePaths(p1, p2);
       expect(eq1.length).to.equal(eq2.length);
+    });
+
+    test(`Can do equalizePaths with multi-subpath arc paths`, () => {
+      const { getPathArea } = SVGPathCommander;
+      const outer = "M256 0a256 256 0 1 0 0 512a256 256 0 1 0 0 -512Z";
+      const hole = "M100 100L160 100L160 160L100 160Z";
+      const source = `${outer}${hole}`;
+      const target = `${outer}${hole}`;
+
+      expect(getPathArea(source)).to.be.below(0);
+
+      const [eq1, eq2] = equalizePaths(source, target);
+      expect(eq1.length).to.equal(eq2.length);
+      expect(getPathArea(eq1)).to.be.below(0);
+      expect(getPathArea(eq2)).to.be.below(0);
     });
 
     test(`Can do equalizePaths with the reverse false option`, () => {
@@ -1905,6 +1950,20 @@ describe("SVGPathCommander Static Methods", () => {
       expect(samplePolygon(path)).to.deep.equal([
         [0, 0],
         [100, 0],
+      ]);
+    });
+
+    test(`Can sample the polygon of a path with line, curve, arc and close`, () => {
+      const path = normalizePath(
+        "M0 0L10 0C20 0 30 0 40 0Q45 5 50 0A10 10 0 0 1 60 0Z",
+      ) as NormalArray;
+      expect(samplePolygon(path)).to.deep.equal([
+        [0, 0],
+        [10, 0],
+        [40, 0],
+        [50, 0],
+        [60, 0],
+        [0, 0],
       ]);
     });
 
@@ -3390,6 +3449,16 @@ describe("Morph and path utility fixes", () => {
     const { outers, inners } = classifyPaths(splitPath(twoSquares) as never);
     expect(outers).to.have.lengthOf(2);
     expect(inners).to.have.lengthOf(0);
+  });
+
+  test("Can classify an arc path and its hole", () => {
+    const outer = "M256 0a256 256 0 1 0 0 512a256 256 0 1 0 0 -512Z";
+    const hole = "M100 100L160 100L160 160L100 160Z";
+    const { outers, inners } = classifyPaths(splitPath(`${outer}${hole}`) as never);
+    expect(outers).to.have.lengthOf(1);
+    expect(inners).to.have.lengthOf(1);
+    expect(outers[0].area).to.be.closeTo(Math.PI * 256 * 256, 300);
+    expect(outers[0].area).to.be.above(inners[0].area);
   });
 });
 

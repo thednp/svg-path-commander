@@ -16,7 +16,6 @@ export function splitLinePathToCount<T extends PolylineArray>(path: T, target: n
   if (path.length < 2 || target <= 1) return path;
 
   const splits = getPathSplits(path, target);
-  let totalAdded = 0;
 
   const newPath = [path[0]] as unknown as T;
   const pathLen = path.length;
@@ -36,7 +35,6 @@ export function splitLinePathToCount<T extends PolylineArray>(path: T, target: n
 
       for (const sub of subLines) {
         newPath.push(["L", sub[2], sub[3]]);
-        totalAdded++;
       }
     }
 

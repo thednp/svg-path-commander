@@ -1,7 +1,6 @@
 import type { NormalArray, PathFeature } from "../types.ts";
 import { getPathBBox } from "../util/getPathBBox.ts";
-import { polygonArea } from "../math/polygonTools.ts";
-import { samplePolygon } from "./samplePolygon.ts";
+import { getPathArea } from "../util/getPathArea.ts";
 import { isPolygonArray } from "../util/isPolygonArray.ts";
 import { isPolylineArray } from "../util/isPolylineArray.ts";
 import { isPointInsideBBox } from "../intersect/isPointInsideBBox.ts";
@@ -25,7 +24,7 @@ export const classifyPaths = (
   inners: PathFeature[];
 } => {
   const features: PathFeature[] = paths.map((path) => {
-    const signedArea = polygonArea(samplePolygon(path));
+    const signedArea = -getPathArea(path);
     const bbox = getPathBBox(path);
     return {
       isPoly: isPolygonArray(path) || isPolylineArray(path),

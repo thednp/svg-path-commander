@@ -36,7 +36,7 @@
 - has a defined answer for an empty or malformed path: a zeroed bounding box, a `{x:0,y:0}` point, `false`, `undefined` or a synthetic `["M", 0, 0]` segment, depending on the tool — the copy-based path tools leave their source path unchanged; `iterate()` is the explicit in-place helper, and the chainable instance methods intentionally update their instance;
 - is built with [tsdown](https://tsdown.dev), producing an ESM bundle (`index.js`), a UMD bundle (`index.min.js`, global `SVGPathCommander`) and one tree-shakeable utility bundle (`util.js`) into `dist/`;
 - ships two entry points, so a bundle only carries the tools it uses: `svg-path-commander` holds the class, its static methods and the public types, while `svg-path-commander/util` holds every standalone tool, including the morphing and intersection engines;
-- is performance-oriented: a single-pass fast path for 2D transforms, reduced allocations in the parser and string converter, and benchmarks against [SvgPath](https://github.com/fontello/svgpath) via `vpr bench` (results in the README);
+- is performance-oriented: a single-pass fast path for 2D transforms, reduced allocations in the parser and string converter, and benchmarks against [SvgPath](https://github.com/fontello/svgpath) via `scripts/bench.js` (results in the README);
 
 ## Usage
 

@@ -34,7 +34,7 @@ on:
       - .github/workflows/ci.yml
 jobs:
   test:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     name: Test on Node
     steps:
       - name: Checkout
@@ -56,13 +56,13 @@ jobs:
         run: vp exec playwright install
 
       - name: Lint
-        run: vpr lint
+        run: vp check
 
       - name: Build
-        run: vpr build
+        run: vp pack
 
       - name: ViTest
-        run: vpr test
+        run: vp test
 
       - name: Upload coverage report to coveralls.io...
         uses: coverallsapp/github-action@master

@@ -13,13 +13,12 @@ import { reversePath } from "../process/reversePath.ts";
 import { normalizePath } from "../process/normalizePath.ts";
 import { splitLinePathToCount } from "./splitLinePathToCount.ts";
 import { splitCurvePathToCount } from "./splitCurvePathToCount.ts";
-import { samplePolygon } from "./samplePolygon.ts";
-import { polygonArea } from "../math/polygonTools.ts";
 import { getRotatedPath } from "./getRotatedPath.ts";
 import { fixPath } from "./fixPath.ts";
 import { isPolygonArray } from "../util/isPolygonArray.ts";
 import { isPolylineArray } from "../util/isPolylineArray.ts";
 import { getTotalLength } from "../util/getTotalLength.ts";
+import { getPathArea } from "../util/getPathArea.ts";
 import { isClosedPath } from "../util/isClosedPath.ts";
 import { roundPath } from "../process/roundPath.ts";
 import { resampleFromTable } from "./resamplePath.ts";
@@ -136,11 +135,12 @@ export const equalizeSegments = (
   const bothPoly =
     (isPolygonArray(p1) || isPolylineArray(p1)) && (isPolygonArray(p2) || isPolylineArray(p2));
 
-  // Sample and check draw direction
-  const area1 = polygonArea(samplePolygon(p1));
-  const area2 = polygonArea(samplePolygon(p2));
+  // Check draw direction
+  const area1 = getPathArea(p1);
+  const area2 = getPathArea(p2);
+  const oppositeWindings = Math.sign(area1) * Math.sign(area2) < 0;
 
-  if (reverse !== false && Math.sign(area1) !== Math.sign(area2)) {
+  if (reverse !== false && oppositeWindings) {
     if (reverse === "auto") {
       // the path that is reversed is the one that leaves the two paths
       // closest to each other

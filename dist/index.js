@@ -1,6 +1,6 @@
 import CSSMatrix from "@thednp/dommatrix";
 // package.json
-var version = "2.4.3";
+var version = "2.4.4";
 // src/math/lineTools.ts
 /**
 * Returns length for line segments (MoveTo, LineTo).
@@ -5916,7 +5916,16 @@ function getPathSplits(path, target) {
 	if (!segmentCount) return [];
 	const lengths = measures.map(({ length }) => length);
 	const totalLength = lengths.reduce((total, length) => total + length, 0);
-	if (!totalLength) return Array(segmentCount).fill(1);
+	if (!totalLength) {
+		const splits = Array(segmentCount).fill(1);
+		const splittable = segmentCount - 1;
+		if (!splittable) return splits;
+		let remaining = Math.max(Math.floor(target), segmentCount) - segmentCount;
+		const share = Math.floor(remaining / splittable);
+		remaining %= splittable;
+		for (let i = 1; i < segmentCount; i += 1) splits[i] = 1 + share + (i <= remaining ? 1 : 0);
+		return splits;
+	}
 	const effectiveTarget = Math.max(Math.floor(target), segmentCount);
 	const idealSegLen = totalLength / effectiveTarget;
 	const splits = Array(segmentCount).fill(1);
@@ -5965,7 +5974,6 @@ function getPathSplits(path, target) {
 function splitLinePathToCount(path, target) {
 	if (path.length < 2 || target <= 1) return path;
 	const splits = getPathSplits(path, target);
-	let totalAdded = 0;
 	const newPath = [path[0]];
 	const pathLen = path.length;
 	let currentX = path[0][1];
@@ -5975,14 +5983,11 @@ function splitLinePathToCount(path, target) {
 		const count = splits[i];
 		if (count >= 1) {
 			const subLines = splitLineToCount(currentX, currentY, endX, endY, count);
-			for (const sub of subLines) {
-				newPath.push([
-					"L",
-					sub[2],
-					sub[3]
-				]);
-				totalAdded++;
-			}
+			for (const sub of subLines) newPath.push([
+				"L",
+				sub[2],
+				sub[3]
+			]);
 		}
 		currentX = endX;
 		currentY = endY;
@@ -6047,7 +6052,6 @@ function splitCubicToCount(x1, y1, x2, y2, x3, y3, x4, y4, count) {
 function splitCurvePathToCount(path, target) {
 	if (path.length < 2 || target <= 1) return path;
 	const splits = getPathSplits(path, target);
-	let totalAdded = 0;
 	const newPath = [path[0]];
 	const pathLen = path.length;
 	let currentX = path[0][1];
@@ -6058,18 +6062,15 @@ function splitCurvePathToCount(path, target) {
 		const count = splits[i];
 		if (count >= 1) {
 			const subs = splitCubicToCount(currentX, currentY, seg[1], seg[2], seg[3], seg[4], seg[5], seg[6], count);
-			for (const sub of subs) {
-				newPath.push([
-					"C",
-					sub[2],
-					sub[3],
-					sub[4],
-					sub[5],
-					sub[6],
-					sub[7]
-				]);
-				totalAdded++;
-			}
+			for (const sub of subs) newPath.push([
+				"C",
+				sub[2],
+				sub[3],
+				sub[4],
+				sub[5],
+				sub[6],
+				sub[7]
+			]);
 		}
 		currentX = endX;
 		currentY = endY;
@@ -6676,9 +6677,10 @@ const equalizeSegments = (path1, path2, initialCfg = {}) => {
 	let p1 = fixPath(normalized1);
 	let p2 = fixPath(normalized2);
 	const bothPoly = (isPolygonArray(p1) || isPolylineArray(p1)) && (isPolygonArray(p2) || isPolylineArray(p2));
-	const area1 = polygonArea(samplePolygon(p1));
-	const area2 = polygonArea(samplePolygon(p2));
-	if (reverse !== false && Math.sign(area1) !== Math.sign(area2)) {
+	const area1 = getPathArea(p1);
+	const area2 = getPathArea(p2);
+	const oppositeWindings = Math.sign(area1) * Math.sign(area2) < 0;
+	if (reverse !== false && oppositeWindings) {
 		if (reverse === "auto") {
 			const ends1 = getPathEnds(p1);
 			const ends2 = getPathEnds(p2);
@@ -6896,7 +6898,7 @@ function matchPathFeatures(fromPaths, toPaths) {
 */
 const classifyPaths = (paths) => {
 	const features = paths.map((path) => {
-		const signedArea = polygonArea(samplePolygon(path));
+		const signedArea = -getPathArea(path);
 		const bbox = getPathBBox(path);
 		return {
 			isPoly: isPolygonArray(path) || isPolylineArray(path),
@@ -6976,8 +6978,8 @@ const equalizePaths = (pathInput1, pathInput2, initialCfg = {}) => {
 	let classified1 = classifyPaths(multiPath1);
 	let classified2 = classifyPaths(multiPath2);
 	if (cfg.reverse === void 0) {
-		const globalArea1 = polygonArea(samplePolygon(p1));
-		const globalArea2 = polygonArea(samplePolygon(p2));
+		const globalArea1 = -getPathArea(p1);
+		const globalArea2 = -getPathArea(p2);
 		if (Math.sign(globalArea1) < 0) path1 = reversePath(path1);
 		if (Math.sign(globalArea2) < 0) path2 = reversePath(path2);
 	} else if (cfg.reverse === true || cfg.reverse === "auto") {

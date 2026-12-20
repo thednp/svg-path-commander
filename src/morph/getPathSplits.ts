@@ -30,7 +30,19 @@ export function getPathSplits<T extends PolylineArray | CurveArray>(
 
   const lengths = measures.map(({ length }) => length);
   const totalLength = lengths.reduce((total, length) => total + length, 0);
-  if (!totalLength) return Array(segmentCount).fill(1);
+  if (!totalLength) {
+    const splits = Array(segmentCount).fill(1);
+    const splittable = segmentCount - 1;
+    if (!splittable) return splits;
+
+    let remaining = Math.max(Math.floor(target), segmentCount) - segmentCount;
+    const share = Math.floor(remaining / splittable);
+    remaining %= splittable;
+    for (let i = 1; i < segmentCount; i += 1) {
+      splits[i] = 1 + share + (i <= remaining ? 1 : 0);
+    }
+    return splits;
+  }
 
   // the leading `M` counts as one split and every other segment needs at
   // least one, so the smallest reachable total is one split per segment

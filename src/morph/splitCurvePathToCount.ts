@@ -16,7 +16,6 @@ export function splitCurvePathToCount<T extends CurveArray>(path: T, target: num
   if (path.length < 2 || target <= 1) return path;
 
   const splits = getPathSplits(path, target);
-  let totalAdded = 0;
 
   const newPath = [path[0]] as unknown as T; // keep M
   const pathLen = path.length;
@@ -45,7 +44,6 @@ export function splitCurvePathToCount<T extends CurveArray>(path: T, target: num
 
       for (const sub of subs) {
         newPath.push(["C", sub[2], sub[3], sub[4], sub[5], sub[6], sub[7]]);
-        totalAdded++;
       }
     }
     currentX = endX;

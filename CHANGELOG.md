@@ -1,5 +1,31 @@
 # Changelog
 
+## [2.4.4] - 2026-12-20
+
+### Fixed
+
+- The morphing tools compute the winding of a path from its exact area (`getPathArea()`) instead of
+  the area of the polygon sampled from the segment endpoints — `equalizeSegments()`,
+  `equalizePaths()` and `classifyPaths()` no longer misread paths with arc commands as degenerate, so
+  an arc-drawn circle keeps its draw direction against a rounded rectangle, and a contour with a hole
+  is classified as the inner path of its arc outer.
+- `equalizeSegments()` only reverses a pair of paths with opposite and non-zero windings, so a
+  collapsed path with no area keeps the winding of the other path instead of flipping it.
+- `getPathSplits()` distributes the requested splits across zero-length segments, so equalizing a
+  collapsed path reaches the target segment count instead of warning and throwing.
+
+### Changed
+
+- The npm package is built and tested with Vite+ 1.11.1, Playwright 1.66.1 and TypeScript 7.1.2, the
+  CI workflows run `vp check`, `vp pack` and `vp test`, and the redundant npm scripts (`format`,
+  `lint`, `bench`, `fix:ts`, `lint:ts`, `check:ts`) were removed — the benchmark runs with
+  `vpx ./scripts/bench.js`.
+- The morphing demo loads a random pair of paths on every visit (random path 1 morphs into random
+  path 2) and a Random button regenerates the pair from the demo shapes.
+- The demo pages load [bootstrap.native](https://github.com/thednp/bootstrap.native) 5.2.0, describe
+  their tooltips with the `title` attribute and ship the tooltip styles, so the tooltips now render
+  and position properly on every page.
+
 ## [2.4.3] - 2026-12-06
 
 - Removed deno/jsr from docs.
