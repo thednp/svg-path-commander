@@ -24,7 +24,6 @@ function isSpace(ch) {
 }
 
 function isCommand(code) {
-  /*eslint-disable no-bitwise*/
   switch (code | 0x20) {
     case 0x6d /* m */:
     case 0x7a /* z */:
@@ -95,14 +94,14 @@ function scanFlag(state) {
 }
 
 function scanParam(state) {
-  var start = state.index,
-    index = start,
-    max = state.max,
-    zeroFirst = false,
-    hasCeiling = false,
-    hasDecimal = false,
-    hasDot = false,
-    ch;
+  var start = state.index;
+  var index = start;
+  var max = state.max;
+  var zeroFirst = false;
+  var hasCeiling = false;
+  var hasDecimal = false;
+  var hasDot = false;
+  var ch;
 
   if (index >= max) {
     state.err = "SvgPath: missed param (at pos " + index + ")";
@@ -126,6 +125,7 @@ function scanParam(state) {
   if (ch !== 0x2e /* . */) {
     zeroFirst = ch === 0x30; /* 0 */
     index++;
+    hasCeiling = true;
 
     ch = index < max ? state.path.charCodeAt(index) : 0;
 
@@ -214,12 +214,8 @@ function finalizeSegment(state) {
 }
 
 function scanSegment(state) {
-  var max = state.max,
-    cmdCode,
-    is_arc,
-    comma_found,
-    need_params,
-    i;
+  var max = state.max;
+  var cmdCode, is_arc, comma_found, need_params, i;
 
   state.segmentStart = state.index;
   cmdCode = state.path.charCodeAt(state.index);

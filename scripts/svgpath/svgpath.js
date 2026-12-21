@@ -61,8 +61,8 @@ SvgPath.from = function (src) {
 };
 
 SvgPath.prototype.__matrix = function (m) {
-  var self = this,
-    i;
+  var self = this;
+  var i;
 
   // Quick leave for empty matrix
   if (!m.queue.length) {
@@ -99,10 +99,10 @@ SvgPath.prototype.__matrix = function (m) {
         // ARC is: ['A', rx, ry, x-axis-rotation, large-arc-flag, sweep-flag, x, y]
 
         // Drop segment if arc is empty (end point === start point)
-        /*if ((s[0] === 'A' && s[6] === x && s[7] === y) ||
+        /* if ((s[0] === 'A' && s[6] === x && s[7] === y) ||
             (s[0] === 'a' && s[6] === 0 && s[7] === 0)) {
           return [];
-        }*/
+        } */
 
         // Transform rx, ry and the x-axis-rotation
         var ma = m.toArray();
@@ -110,7 +110,7 @@ SvgPath.prototype.__matrix = function (m) {
 
         // flip sweep-flag if matrix is not orientation-preserving
         if (ma[0] * ma[3] - ma[1] * ma[2] < 0) {
-          s[5] = s[5] ? "0" : "1";
+          s[5] = s[5] ? 0 : 1;
         }
 
         // Transform end point as usual (without translation for relative notation)
@@ -192,9 +192,9 @@ SvgPath.prototype.__evaluateStack = function () {
 // Convert processed SVG Path back to string
 //
 SvgPath.prototype.toString = function () {
-  var result = "",
-    prevCmd = "",
-    cmdSkipped = false;
+  var result = "";
+  var prevCmd = "";
+  var cmdSkipped = false;
 
   this.__evaluateStack();
 
@@ -290,11 +290,11 @@ SvgPath.prototype.transform = function (transformString) {
 // 0 by default (to integers)
 //
 SvgPath.prototype.round = function (d) {
-  var contourStartDeltaX = 0,
-    contourStartDeltaY = 0,
-    deltaX = 0,
-    deltaY = 0,
-    l;
+  var contourStartDeltaX = 0;
+  var contourStartDeltaY = 0;
+  var deltaX = 0;
+  var deltaY = 0;
+  var l;
 
   d = d || 0;
 
@@ -364,12 +364,14 @@ SvgPath.prototype.round = function (d) {
         return;
 
       default:
-        // a c l q s t
+        // c l q r s t
         l = s.length;
 
         if (isRelative) {
-          s[l - 2] += deltaX;
-          s[l - 1] += deltaY;
+          // Control points and the endpoint share the same origin.
+          for (var i = 1; i < l; i++) {
+            s[i] += i % 2 ? deltaX : deltaY;
+          }
         }
 
         deltaX = s[l - 2] - s[l - 2].toFixed(d);
@@ -393,13 +395,13 @@ SvgPath.prototype.round = function (d) {
 // If empty array is returned, current regment will be deleted.
 //
 SvgPath.prototype.iterate = function (iterator, keepLazyStack) {
-  var segments = this.segments,
-    replacements = {},
-    needReplace = false,
-    lastX = 0,
-    lastY = 0,
-    countourStartX = 0,
-    countourStartY = 0;
+  var segments = this.segments;
+  var replacements = {};
+  var needReplace = false;
+  var lastX = 0;
+  var lastY = 0;
+  var countourStartX = 0;
+  var countourStartY = 0;
   var i, j, newSegments;
 
   if (!keepLazyStack) {
@@ -476,9 +478,9 @@ SvgPath.prototype.iterate = function (iterator, keepLazyStack) {
 //
 SvgPath.prototype.abs = function () {
   this.iterate(function (s, index, x, y) {
-    var name = s[0],
-      nameUC = name.toUpperCase(),
-      i;
+    var name = s[0];
+    var nameUC = name.toUpperCase();
+    var i;
 
     // Skip absolute commands
     if (name === nameUC) {
@@ -514,9 +516,9 @@ SvgPath.prototype.abs = function () {
 //
 SvgPath.prototype.rel = function () {
   this.iterate(function (s, index, x, y) {
-    var name = s[0],
-      nameLC = name.toLowerCase(),
-      i;
+    var name = s[0];
+    var nameLC = name.toLowerCase();
+    var i;
 
     // Skip relative commands
     if (name === nameLC) {
@@ -556,12 +558,13 @@ SvgPath.prototype.rel = function () {
 // Converts arcs to cubic bézier curves
 //
 SvgPath.prototype.unarc = function () {
+  var segments = this.segments;
+
   this.iterate(function (s, index, x, y) {
-    var new_segments,
-      nextX,
-      nextY,
-      result = [],
-      name = s[0];
+    var new_segments, nextX, nextY;
+    var result = [];
+    var name = s[0];
+    var next;
 
     // Skip anything except arcs
     if (name !== "A" && name !== "a") {
@@ -589,6 +592,19 @@ SvgPath.prototype.unarc = function () {
       result.push(["C", s[2], s[3], s[4], s[5], s[6], s[7]]);
     });
 
+    // `S` after an arc has its first control point at the current point.
+    // After the arc becomes a cubic, `S` would reflect the cubic's control
+    // point instead, so convert it to `C` to keep the shape.
+    if (index + 1 < segments.length) {
+      next = segments[index + 1];
+
+      if (next[0] === "S") {
+        segments[index + 1] = ["C", nextX, nextY, next[1], next[2], next[3], next[4]];
+      } else if (next[0] === "s") {
+        segments[index + 1] = ["c", 0, 0, next[1], next[2], next[3], next[4]];
+      }
+    }
+
     return result;
   });
 
@@ -605,9 +621,9 @@ SvgPath.prototype.unshort = function () {
   // TODO: add lazy evaluation flag when relative commands supported
 
   this.iterate(function (s, idx, x, y) {
-    var name = s[0],
-      nameUC = name.toUpperCase(),
-      isRelative;
+    var name = s[0];
+    var nameUC = name.toUpperCase();
+    var isRelative;
 
     // First command MUST be M|m, it's safe to skip.
     // Protect from access to [-1] for sure.

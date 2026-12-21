@@ -4,7 +4,10 @@
 
 var TAU = Math.PI * 2;
 
-/* eslint-disable space-infix-ops */
+// sin^2(theta / 2) for theta = PI / 1e6, same threshold as Skia's `SkPathBuilder::arcTo`.
+// Arcs with smaller sweep angle are emitted as lines. (skbug.com/9272)
+// https://github.com/google/skia/blob/cc4c54f752ba51ba18cad1104a9833fdaaa0251e/src/core/SkPathBuilder.cpp#L638-L644
+var TINY_LAMBDA = Math.pow(Math.sin(Math.PI / 2e6), 2);
 
 // Calculate an angle between two unit vectors
 //
@@ -142,6 +145,17 @@ export default function a2c(x1, y1, x2, y2, fa, fs, rx, ry, phi) {
     ry *= Math.sqrt(lambda);
   }
 
+  // Tiny sweep angle: the arc is indistinguishable from its chord, and the
+  // center parameterization below loses all precision (huge radii produce
+  // end points far away from the real ones). Emit a line instead.
+  //
+  // `lambda` equals sin^2(theta / 2) of the small arc and is computed
+  // without subtracting large numbers, so this check is stable for any radii.
+  //
+  if (!fa && lambda < TINY_LAMBDA) {
+    return [];
+  }
+
   // Get center parameters (cx, cy, theta1, delta_theta)
   //
   var cc = get_arc_center(x1, y1, x2, y2, fa, fs, rx, ry, sin_phi, cos_phi);
@@ -164,6 +178,8 @@ export default function a2c(x1, y1, x2, y2, fa, fs, rx, ry, phi) {
   // We have a bezier approximation of a unit circle,
   // now need to transform back to the original ellipse
   //
+  var last_curve = result[result.length - 1];
+
   return result.map(function (curve) {
     for (var i = 0; i < curve.length; i += 2) {
       var x = curve[i + 0];
@@ -180,6 +196,13 @@ export default function a2c(x1, y1, x2, y2, fa, fs, rx, ry, phi) {
       // translate
       curve[i + 0] = xp + cc[0];
       curve[i + 1] = yp + cc[1];
+    }
+
+    // The final point should match the input point by definition. Replace it
+    // to ensure that rounding errors in the above math don't cause problems.
+    if (curve === last_curve) {
+      curve[6] = x2;
+      curve[7] = y2;
     }
 
     return curve;
