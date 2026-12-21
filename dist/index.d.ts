@@ -2234,4 +2234,4 @@ export declare class SVGPathCommander {
   static version: string;
 }
 export { SVGPathCommander as default };
-//# sourceMappingURL=index.d.mts.map
+//# sourceMappingURL=index.d.ts.map

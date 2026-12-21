@@ -1,6 +1,4 @@
 import CSSMatrix from "@thednp/dommatrix";
-// package.json
-var version = "2.4.4";
 // src/math/lineTools.ts
 /**
 * Returns length for line segments (MoveTo, LineTo).
@@ -31,7 +29,6 @@ const getPointAtLineLength = (x1, y1, x2, y2, distance) => {
 		x: x1,
 		y: y1
 	};
-	/* istanbul ignore else */
 	if (typeof distance === "number") {
 		const length = getLineLength(x1, y1, x2, y2);
 		if (distance <= 0) point = {
@@ -157,25 +154,21 @@ const deriveBezier = (points) => {
 * @param t
 */
 const computeBezier = (points, t) => {
-	/* istanbul ignore next */
 	if (t === 0) {
 		points[0].t = 0;
 		return points[0];
 	}
 	const order = points.length - 1;
-	/* istanbul ignore next */
 	if (t === 1) {
 		points[order].t = 1;
 		return points[order];
 	}
 	const mt = 1 - t;
 	let p = points;
-	/* istanbul ignore next */
 	if (order === 0) {
 		points[0].t = t;
 		return points[0];
 	}
-	/* istanbul ignore else */
 	if (order === 1) return {
 		x: mt * p[0].x + t * p[1].x,
 		y: mt * p[0].y + t * p[1].y,
@@ -187,7 +180,6 @@ const computeBezier = (points, t) => {
 	let b = 0;
 	let c = 0;
 	let d = 0;
-	/* istanbul ignore else */
 	if (order === 2) {
 		p = [
 			p[0],
@@ -370,7 +362,6 @@ const CBEZIER_MINMAX_EPSILON = 1e-8;
 const minmaxQ = ([v1, cp, v2]) => {
 	const min = Math.min(v1, v2);
 	const max = Math.max(v1, v2);
-	/* istanbul ignore next */
 	if (cp >= v1 ? v2 >= cp : v2 <= cp) return [min, max];
 	const E = (v1 * v2 - cp * cp) / (v1 - 2 * cp + v2);
 	return E < min ? [E, max] : [min, E];
@@ -382,7 +373,6 @@ const minmaxQ = ([v1, cp, v2]) => {
 */
 const minmaxC = ([v1, cp1, cp2, v2]) => {
 	const K = v1 - 3 * cp1 + 3 * cp2 - v2;
-	/* istanbul ignore next */
 	if (Math.abs(K) < 1e-8) {
 		if (v1 === v2 && v1 === cp1) return [v1, v2];
 		return minmaxQ([
@@ -397,9 +387,7 @@ const minmaxC = ([v1, cp1, cp2, v2]) => {
 	let min = Math.min(v1, v2);
 	let max = Math.max(v1, v2);
 	const L = v1 - 2 * cp1 + cp2;
-	for (let R = (L + S) / K, i = 1; i <= 2; R = (L - S) / K, i++)
- // istanbul ignore next
-	if (R > 0 && R < 1) {
+	for (let R = (L + S) / K, i = 1; i <= 2; R = (L - S) / K, i++) if (R > 0 && R < 1) {
 		const Q = v1 * (1 - R) * (1 - R) * (1 - R) + cp1 * 3 * (1 - R) * (1 - R) * R + cp2 * 3 * (1 - R) * R * R + v2 * R * R * R;
 		if (Q < min) min = Q;
 		if (Q > max) max = Q;
@@ -528,7 +516,6 @@ const getArcProps = (x1, y1, RX, RY, angle, LAF, SF, x, y) => {
 	let rx = abs(RX);
 	let ry = abs(RY);
 	const xRotRad = (angle % 360 + 360) % 360 * (PI / 180);
-	// istanbul ignore next
 	if (x1 === x && y1 === y) return {
 		rx,
 		ry,
@@ -561,7 +548,6 @@ const getArcProps = (x1, y1, RX, RY, angle, LAF, SF, x, y) => {
 		ry *= sqrt(radiiCheck);
 	}
 	let cRadicand = (rx ** 2 * ry ** 2 - rx ** 2 * transformedPoint.y ** 2 - ry ** 2 * transformedPoint.x ** 2) / (rx ** 2 * transformedPoint.y ** 2 + ry ** 2 * transformedPoint.x ** 2);
-	/* istanbul ignore next */
 	cRadicand = cRadicand < 0 ? 0 : cRadicand;
 	const cCoef = (LAF !== SF ? 1 : -1) * sqrt(cRadicand);
 	const transformedCenter = {
@@ -636,7 +622,6 @@ const getPointAtArcLength = (x1, y1, RX, RY, angle, LAF, SF, x, y, distance) => 
 		y: y1
 	};
 	const { center, rx, ry, startAngle, endAngle } = getArcProps(x1, y1, RX, RY, angle, LAF, SF, x, y);
-	/* istanbul ignore else */
 	if (typeof distance === "number") {
 		const sweepAngle = endAngle - startAngle;
 		const length = Math.abs(arcLengthBetween(rx, ry, startAngle, endAngle));
@@ -838,7 +823,6 @@ const getPointAtCubicLength = (x1, y1, c1x, c1y, c2x, c2y, x2, y2, distance) => 
 		x: x1,
 		y: y1
 	};
-	/* istanbul ignore else */
 	if (distanceIsNumber) {
 		const coords = [
 			x1,
@@ -965,7 +949,6 @@ const getPointAtQuadLength = (x1, y1, cx, cy, x2, y2, distance) => {
 		x: x1,
 		y: y1
 	};
-	/* istanbul ignore else */
 	if (distanceIsNumber) {
 		const coords = [
 			x1,
@@ -1139,16 +1122,6 @@ const rotateVector = (x, y, rad) => {
 const roundTo = (n, round) => {
 	const pow = round >= 1 ? 10 ** round : 1;
 	return round > 0 ? Math.round(n * pow) / pow : Math.round(n);
-};
-// src/options/options.ts
-/** SVGPathCommander default options */
-const defaultOptions = {
-	origin: [
-		0,
-		0,
-		0
-	],
-	round: 4
 };
 // src/parser/paramsCount.ts
 /** Segment params length */
@@ -1608,7 +1581,6 @@ const parsePathString = (pathInput) => {
 const absolutizeSegment = (segment, _index, lastX, lastY) => {
 	const [pathCommand] = segment;
 	const absCommand = pathCommand.toUpperCase();
-	/* istanbul ignore else */
 	if (absCommand === pathCommand) return segment;
 	if (absCommand === "A") return [
 		absCommand,
@@ -1736,7 +1708,6 @@ const pathToAbsolute = (pathInput) => {
 const relativizeSegment = (segment, index, lastX, lastY) => {
 	const [pathCommand] = segment;
 	const relCommand = pathCommand.toLowerCase();
-	/* istanbul ignore else */
 	if (index === 0 || pathCommand === relCommand) return segment;
 	if (relCommand === "a") return [
 		relCommand,
@@ -1997,7 +1968,6 @@ const normalizeSegment = (segment, params, prevCommand) => {
 		if (!isRelative) return value;
 		return index % 2 === 1 ? value + x : value + y;
 	};
-	// istanbul ignore else
 	if (absCommand === "A") return [
 		"A",
 		segment[1],
@@ -2073,7 +2043,6 @@ const normalizeSegment = (segment, params, prevCommand) => {
 			absolute(4)
 		];
 	} else if (absCommand === "Z") return ["Z"];
-	// istanbul ignore next
 	return segment;
 };
 // src/parser/paramsParser.ts
@@ -2140,6 +2109,16 @@ const pathToCurve = (pathInput) => {
 		prevCommand = normalSegment[0];
 		return result;
 	});
+};
+// src/options/options.ts
+/** SVGPathCommander default options */
+const defaultOptions = {
+	origin: [
+		0,
+		0,
+		0
+	],
+	round: 4
 };
 // src/convert/pathToString.ts
 /**
@@ -2248,7 +2227,6 @@ const getPathBBox = (pathInput) => {
 			paramQX = null;
 			paramQY = null;
 		}
-		/* istanbul ignore else */
 		if (pathCommand === "M") {
 			[, mx, my] = normalSegment;
 			minX = mx;
@@ -2354,7 +2332,6 @@ const measureSegments = (pathInput) => {
 		}
 		let length = 0;
 		let geometry = normalSegment;
-		/* istanbul ignore else */
 		if (pathCommand === "M") {
 			mx = normalSegment[1];
 			my = normalSegment[2];
@@ -2478,7 +2455,6 @@ const buildPathLengthTable = (path) => {
 			lengthAtSegment: totalLength,
 			geometry: segment
 		};
-		/* istanbul ignore else */
 		if (command === "M") {
 			mx = segment[1];
 			my = segment[2];
@@ -2583,7 +2559,6 @@ const getPointAtTable = (table, distance) => {
 	const { geometry: segment, startX: x1, startY: y1, endX, endY } = measure;
 	const command = segment[0];
 	const offset = distance - measure.lengthAtSegment;
-	/* istanbul ignore else */
 	if (command === "M") return {
 		x: endX,
 		y: endY
@@ -3012,7 +2987,6 @@ const projectOnSegment = (point, startX, startY, endX, endY) => {
 	const dx = endX - startX;
 	const dy = endY - startY;
 	const length = Math.hypot(dx, dy);
-	/* istanbul ignore next */
 	if (!length) return {
 		point: {
 			x: startX,
@@ -3413,15 +3387,6 @@ const isAbsoluteArray = (path) => {
 const isNormalizedArray = (path) => {
 	return isAbsoluteArray(path) && path.every(([pc]) => "ACLMQZ".includes(pc));
 };
-// src/util/isPolygonArray.ts
-/**
-* Checks if a path is a polygon (only M, L, H, V, Z commands).
-* @param pathArray PathArray (pre-normalize if needed)
-* @returns boolean
-*/
-const isPolygonArray = (path) => {
-	return isNormalizedArray(path) && path.every(([pc]) => "MLVHZ".includes(pc));
-};
 // src/util/isCurveArray.ts
 /**
 * Iterates an array to check if it's a `pathArray`
@@ -3679,6 +3644,24 @@ const isPointInPath = (pathInput, point, options) => {
 	}
 	return fillRule === "evenodd" ? crossings % 2 === 1 : winding !== 0;
 };
+// src/util/isPolygonArray.ts
+/**
+* Checks if a path is a polygon (only M, L, H, V, Z commands).
+* @param pathArray PathArray (pre-normalize if needed)
+* @returns boolean
+*/
+const isPolygonArray = (path) => {
+	return isNormalizedArray(path) && path.every(([pc]) => "MLVHZ".includes(pc));
+};
+// src/util/isPolylineArray.ts
+/**
+* Checks if a path is a polyline (only M, L, H, V commands).
+* @param pathArray PathArray (pre-normalize if needed)
+* @returns boolean
+*/
+function isPolylineArray(path) {
+	return isNormalizedArray(path) && path.every(([pc]) => "MLVH".includes(pc));
+}
 // src/util/isRelativeArray.ts
 /**
 * Iterates an array to check if it's a `pathArray`
@@ -3705,31 +3688,37 @@ const isValidPath = (pathString) => {
 	while (path.index < path.max && !path.err.length) scanSegment(path);
 	return !path.err.length && !!path.segments.length && "mM".includes(path.segments[0][0]);
 };
-// src/morph/samplePolygon.ts
+// src/util/isMultiPath.ts
 /**
-* Samples points from a path to form a polygon approximation.
-* Collects endpoints of each segment (M start + ends of L/C/etc).
-*
-* @param path `PolygonPathArray` or `CurvePathArray`
-* @returns Array of [x, y] points
+* Determines if an SVG path contains multiple subpaths.
+* Accepts path string or PathArray.
+* @param path - 'M10,10 L20,20 Z M30,30 L40,40' → true
+* @returns boolean
 */
-function samplePolygon(path) {
-	const points = [];
-	let [mx, my] = [0, 0];
-	iterate(path, (seg) => {
-		const cmd = seg[0];
-		if (cmd === "M") {
-			[mx, my] = [seg[1], seg[2]];
-			points.push([mx, my]);
-		} else if (cmd === "L") points.push([seg[1], seg[2]]);
-		else if (cmd === "C") points.push([seg[5], seg[6]]);
-		else if (cmd === "Q") points.push([seg[3], seg[4]]);
-		else if (cmd === "A") points.push([seg[6], seg[7]]);
-		else if (cmd === "Z") points.push([mx, my]);
-		else throw new TypeError(`${error}: path command "${String(cmd)}" is not supported`);
-	});
-	return points;
-}
+const isMultiPath = (path) => {
+	if (typeof path === "string") {
+		const matches = path.match(/[Mm]/g);
+		return matches ? matches.length > 1 : false;
+	}
+	if (!Array.isArray(path)) throw new TypeError(error + ": expected string or PathArray");
+	if (!isPathArray(path)) return false;
+	let moveCount = 0;
+	for (const segment of path) if (segment[0].toUpperCase() === "M") {
+		moveCount++;
+		if (moveCount > 1) return true;
+	}
+	return false;
+};
+// src/util/isClosedPath.ts
+/**
+* Check if a PathArray is closed, which means its last segment is a Z.
+* @param path
+* @returns true if the path is closed
+*/
+const isClosedPath = (path) => {
+	if (!path.length) return false;
+	return path[path.length - 1][0].toUpperCase() === "Z";
+};
 // src/util/shapeParams.ts
 /**
 * Supported shapes and their specific parameters.
@@ -4046,13 +4035,12 @@ const shapeToPathArray = (element) => {
 	});
 	else Object.assign(config, element);
 	let pathArray = [];
-	/* istanbul ignore else */
 	if (type === "circle") pathArray = getCirclePath(config);
 	else if (type === "ellipse") pathArray = getEllipsePath(config);
 	else if (["polyline", "polygon"].includes(type)) pathArray = getPolyPath(config);
 	else if (type === "rect") pathArray = getRectanglePath(config);
 	else if (type === "line") pathArray = getLinePath(config);
-	else if (["glyph", "path"].includes(type)) pathArray = parsePathString(targetIsElement ? element.getAttribute("d") || /* istanbul ignore next */ "" : element.d || "");
+	else if (["glyph", "path"].includes(type)) pathArray = parsePathString(targetIsElement ? element.getAttribute("d") || "" : element.d || "");
 	if (isPathArray(pathArray) && pathArray.length) return pathArray;
 	return false;
 };
@@ -4123,174 +4111,6 @@ const shapeToPath = (element, replace, ownerDocument) => {
 		return path;
 	}
 	return false;
-};
-// src/util/isMultiPath.ts
-/**
-* Determines if an SVG path contains multiple subpaths.
-* Accepts path string or PathArray.
-* @param path - 'M10,10 L20,20 Z M30,30 L40,40' → true
-* @returns boolean
-*/
-const isMultiPath = (path) => {
-	if (typeof path === "string") {
-		const matches = path.match(/[Mm]/g);
-		return matches ? matches.length > 1 : false;
-	}
-	if (!Array.isArray(path)) throw new TypeError(error + ": expected string or PathArray");
-	if (!isPathArray(path)) return false;
-	let moveCount = 0;
-	for (const segment of path) if (segment[0].toUpperCase() === "M") {
-		moveCount++;
-		if (moveCount > 1) return true;
-	}
-	return false;
-};
-// src/util/isPolylineArray.ts
-/**
-* Checks if a path is a polyline (only M, L, H, V commands).
-* @param pathArray PathArray (pre-normalize if needed)
-* @returns boolean
-*/
-function isPolylineArray(path) {
-	return isNormalizedArray(path) && path.every(([pc]) => "MLVH".includes(pc));
-}
-// src/util/isClosedPath.ts
-/**
-* Check if a PathArray is closed, which means its last segment is a Z.
-* @param path
-* @returns true if the path is closed
-*/
-const isClosedPath = (path) => {
-	if (!path.length) return false;
-	return path[path.length - 1][0].toUpperCase() === "Z";
-};
-// src/process/shortenSegment.ts
-/**
-* Shorten a single segment of a `pathArray` object.
-*
-* @param segment the `absoluteSegment` object
-* @param normalSegment the `normalSegment` object
-* @param params the coordinates of the previous segment
-* @param prevCommand the path command of the previous segment
-* @returns the shortened segment
-*/
-const shortenSegment = (segment, normalSegment, params, prevCommand) => {
-	const [pathCommand] = segment;
-	const { round: defaultRound } = defaultOptions;
-	const round = typeof defaultRound === "number" ? defaultRound : /* istanbul ignore next */ 4;
-	const normalValues = normalSegment.slice(1);
-	const { x2, y2, x, y } = params;
-	const [nx, ny] = normalValues.slice(-2);
-	const result = segment;
-	if (!"TQ".includes(pathCommand)) {
-		params.qx = null;
-		params.qy = null;
-	}
-	if (pathCommand === "L") {
-		if (roundTo(x, round) === roundTo(nx, round)) return ["V", ny];
-		else if (roundTo(y, round) === roundTo(ny, round)) return ["H", nx];
-	} else if (pathCommand === "C") {
-		const [nx1, ny1] = normalValues;
-		if ("CS".includes(prevCommand) && x2 != null && y2 != null && roundTo(nx1, round) === roundTo(x * 2 - x2, round) && roundTo(ny1, round) === roundTo(y * 2 - y2, round)) return [
-			"S",
-			normalValues[2],
-			normalValues[3],
-			normalValues[4],
-			normalValues[5]
-		];
-	} else if (pathCommand === "Q") {
-		const [qx, qy] = normalValues;
-		params.qx = qx;
-		params.qy = qy;
-		if ("QT".includes(prevCommand) && x2 != null && y2 != null && roundTo(qx, round) === roundTo(x * 2 - x2, round) && roundTo(qy, round) === roundTo(y * 2 - y2, round)) return [
-			"T",
-			normalValues[2],
-			normalValues[3]
-		];
-	}
-	return result;
-};
-// src/process/roundSegment.ts
-/**
-* Rounds the numeric values of a path segment to the specified precision.
-*
-* @param segment - The path segment to round
-* @param roundOption - Number of decimal places
-* @returns The rounded segment
-*/
-const roundSegment = (segment, roundOption) => {
-	const result = Array.from({ length: segment.length });
-	for (let i = 0; i < segment.length; i += 1) result[i] = i === 0 ? segment[0] : roundTo(segment[i], roundOption);
-	return result;
-};
-// src/process/segmentStringLength.ts
-/**
-* Returns the length of the string representation of a path segment.
-*
-* The string of a segment is its command followed by its values, without a
-* separator, so its length is the length of the command plus the length of
-* every value. The string itself is not needed to know its length, so it is
-* not built.
-*
-* @param segment - The path segment to measure
-* @returns The length of the string of the segment
-*/
-const segmentStringLength = (segment) => {
-	let length = String(segment[0]).length;
-	for (let i = 1; i < segment.length; i += 1) length += String(segment[i]).length;
-	return length;
-};
-// src/process/optimizePath.ts
-/**
-* Optimizes a PathArray:
-* * converts segments to shorthand if possible
-* * selects shortest representation from absolute and relative forms
-*
-* @param pathInput - A path string or PathArray
-* @param roundOption - Number of decimal places for rounding
-* @returns The optimized PathArray
-*
-* @example
-* ```ts
-* optimizePath('M10 10L10 10L90 90', 2)
-* // => [['M', 10, 10], ['v', 0], ['l', 80, 80]]
-* ```
-*/
-const optimizePath = (pathInput, roundOption) => {
-	const path = pathToAbsolute(pathInput);
-	const round = typeof roundOption === "number" && roundOption >= 0 ? roundOption : 2;
-	const optimParams = { ...paramsParser };
-	const allPathCommands = [];
-	let pathCommand = "M";
-	let prevCommand = "Z";
-	return iterate(path, (seg, i, lastX, lastY) => {
-		optimParams.x = lastX;
-		optimParams.y = lastY;
-		let result = seg;
-		pathCommand = seg[0];
-		allPathCommands[i] = pathCommand;
-		if (i) prevCommand = allPathCommands[i - 1];
-		const normalizedSegment = normalizeSegment(seg, optimParams, i ? prevCommand : null);
-		if (i) {
-			const shortSegment = shortenSegment(seg, normalizedSegment, optimParams, prevCommand);
-			const absSegment = roundSegment(shortSegment, round);
-			const absLength = segmentStringLength(absSegment);
-			const relativeSegment = relativizeSegment(shortSegment, i, lastX, lastY);
-			const relSegment = roundSegment(relativeSegment, round);
-			result = absLength < segmentStringLength(relSegment) ? absSegment : relSegment;
-		}
-		const seglen = normalizedSegment.length;
-		optimParams.x1 = +normalizedSegment[seglen - 2];
-		optimParams.y1 = +normalizedSegment[seglen - 1];
-		if (normalizedSegment[0] === "C" || normalizedSegment[0] === "Q") {
-			optimParams.x2 = +normalizedSegment[seglen - 4];
-			optimParams.y2 = +normalizedSegment[seglen - 3];
-		} else {
-			optimParams.x2 = null;
-			optimParams.y2 = null;
-		}
-		return result;
-	});
 };
 // src/process/offsetNodes.ts
 /**
@@ -4611,7 +4431,6 @@ const toSegments$1 = (points, closed, precision) => {
 	const last = points[points.length - 1];
 	const list = closed && points.length > 1 && samePoint(points[0], last) ? points.slice(0, -1) : points;
 	const segments = [];
-	/* istanbul ignore next */
 	if (!list.length) return segments;
 	segments.push([
 		"M",
@@ -4704,6 +4523,134 @@ const offsetPath = (pathInput, distance, options) => {
 		result.push(...toSegments$1(polyline, closed, resolved.precision));
 	}
 	return result;
+};
+// src/process/shortenSegment.ts
+/**
+* Shorten a single segment of a `pathArray` object.
+*
+* @param segment the `absoluteSegment` object
+* @param normalSegment the `normalSegment` object
+* @param params the coordinates of the previous segment
+* @param prevCommand the path command of the previous segment
+* @returns the shortened segment
+*/
+const shortenSegment = (segment, normalSegment, params, prevCommand) => {
+	const [pathCommand] = segment;
+	const { round: defaultRound } = defaultOptions;
+	const round = typeof defaultRound === "number" ? defaultRound : 4;
+	const normalValues = normalSegment.slice(1);
+	const { x2, y2, x, y } = params;
+	const [nx, ny] = normalValues.slice(-2);
+	const result = segment;
+	if (!"TQ".includes(pathCommand)) {
+		params.qx = null;
+		params.qy = null;
+	}
+	if (pathCommand === "L") {
+		if (roundTo(x, round) === roundTo(nx, round)) return ["V", ny];
+		else if (roundTo(y, round) === roundTo(ny, round)) return ["H", nx];
+	} else if (pathCommand === "C") {
+		const [nx1, ny1] = normalValues;
+		if ("CS".includes(prevCommand) && x2 != null && y2 != null && roundTo(nx1, round) === roundTo(x * 2 - x2, round) && roundTo(ny1, round) === roundTo(y * 2 - y2, round)) return [
+			"S",
+			normalValues[2],
+			normalValues[3],
+			normalValues[4],
+			normalValues[5]
+		];
+	} else if (pathCommand === "Q") {
+		const [qx, qy] = normalValues;
+		params.qx = qx;
+		params.qy = qy;
+		if ("QT".includes(prevCommand) && x2 != null && y2 != null && roundTo(qx, round) === roundTo(x * 2 - x2, round) && roundTo(qy, round) === roundTo(y * 2 - y2, round)) return [
+			"T",
+			normalValues[2],
+			normalValues[3]
+		];
+	}
+	return result;
+};
+// src/process/roundSegment.ts
+/**
+* Rounds the numeric values of a path segment to the specified precision.
+*
+* @param segment - The path segment to round
+* @param roundOption - Number of decimal places
+* @returns The rounded segment
+*/
+const roundSegment = (segment, roundOption) => {
+	const result = Array.from({ length: segment.length });
+	for (let i = 0; i < segment.length; i += 1) result[i] = i === 0 ? segment[0] : roundTo(segment[i], roundOption);
+	return result;
+};
+// src/process/segmentStringLength.ts
+/**
+* Returns the length of the string representation of a path segment.
+*
+* The string of a segment is its command followed by its values, without a
+* separator, so its length is the length of the command plus the length of
+* every value. The string itself is not needed to know its length, so it is
+* not built.
+*
+* @param segment - The path segment to measure
+* @returns The length of the string of the segment
+*/
+const segmentStringLength = (segment) => {
+	let length = String(segment[0]).length;
+	for (let i = 1; i < segment.length; i += 1) length += String(segment[i]).length;
+	return length;
+};
+// src/process/optimizePath.ts
+/**
+* Optimizes a PathArray:
+* * converts segments to shorthand if possible
+* * selects shortest representation from absolute and relative forms
+*
+* @param pathInput - A path string or PathArray
+* @param roundOption - Number of decimal places for rounding
+* @returns The optimized PathArray
+*
+* @example
+* ```ts
+* optimizePath('M10 10L10 10L90 90', 2)
+* // => [['M', 10, 10], ['v', 0], ['l', 80, 80]]
+* ```
+*/
+const optimizePath = (pathInput, roundOption) => {
+	const path = pathToAbsolute(pathInput);
+	const round = typeof roundOption === "number" && roundOption >= 0 ? roundOption : 2;
+	const optimParams = { ...paramsParser };
+	const allPathCommands = [];
+	let pathCommand = "M";
+	let prevCommand = "Z";
+	return iterate(path, (seg, i, lastX, lastY) => {
+		optimParams.x = lastX;
+		optimParams.y = lastY;
+		let result = seg;
+		pathCommand = seg[0];
+		allPathCommands[i] = pathCommand;
+		if (i) prevCommand = allPathCommands[i - 1];
+		const normalizedSegment = normalizeSegment(seg, optimParams, i ? prevCommand : null);
+		if (i) {
+			const shortSegment = shortenSegment(seg, normalizedSegment, optimParams, prevCommand);
+			const absSegment = roundSegment(shortSegment, round);
+			const absLength = segmentStringLength(absSegment);
+			const relativeSegment = relativizeSegment(shortSegment, i, lastX, lastY);
+			const relSegment = roundSegment(relativeSegment, round);
+			result = absLength < segmentStringLength(relSegment) ? absSegment : relSegment;
+		}
+		const seglen = normalizedSegment.length;
+		optimParams.x1 = +normalizedSegment[seglen - 2];
+		optimParams.y1 = +normalizedSegment[seglen - 1];
+		if (normalizedSegment[0] === "C" || normalizedSegment[0] === "Q") {
+			optimParams.x2 = +normalizedSegment[seglen - 4];
+			optimParams.y2 = +normalizedSegment[seglen - 3];
+		} else {
+			optimParams.x2 = null;
+			optimParams.y2 = null;
+		}
+		return result;
+	});
 };
 // src/process/joinPath.ts
 /**
@@ -4962,10 +4909,10 @@ const splitPath = (pathInput) => {
 				y = my;
 			} else if (absCommand === "H") {
 				[, x] = seg;
-				x += isRelative ? prevX : /* istanbul ignore next */ 0;
+				x += isRelative ? prevX : 0;
 			} else if (absCommand === "V") {
 				[, y] = seg;
-				y += isRelative ? prevY : /* istanbul ignore next */ 0;
+				y += isRelative ? prevY : 0;
 			} else {
 				[x, y] = seg.slice(-2);
 				x += isRelative ? prevX : 0;
@@ -5138,7 +5085,6 @@ const transform2D = (path, a, b, c, d, e, f, originX, originY) => {
 			const absY = seg[1] + (isRelative ? oy : 0);
 			lx = a * ox + c * absY + e - originX + originX;
 			ly = b * ox + d * absY + f - originY + originY;
-			/* istanbul ignore else */
 			if (x !== lx && y !== ly) result.push([
 				"L",
 				lx,
@@ -5160,7 +5106,6 @@ const transform2D = (path, a, b, c, d, e, f, originX, originY) => {
 			const absX = seg[1] + (isRelative ? ox : 0);
 			lx = a * absX + c * oy + e - originX + originX;
 			ly = b * absX + d * oy + f - originY + originY;
-			/* istanbul ignore else */
 			if (x !== lx && y !== ly) result.push([
 				"L",
 				lx,
@@ -5184,7 +5129,6 @@ const transform2D = (path, a, b, c, d, e, f, originX, originY) => {
 			const cubics = arcToCubic(ox, oy, seg[1], seg[2], seg[3], seg[4], seg[5], absX, absY);
 			const cubicsLen = cubics.length;
 			let k = 0;
-			/* istanbul ignore else */
 			if (cubicsLen > 0) do {
 				const piece = ["C"];
 				const end = k + 6;
@@ -5196,17 +5140,12 @@ const transform2D = (path, a, b, c, d, e, f, originX, originY) => {
 				result.push(piece);
 				k = end;
 			} while (k < cubicsLen);
-			else
- /* istanbul ignore next */
-			result.push(["C"]);
-			/* istanbul ignore else */
+			else result.push(["C"]);
 			if (cubicsLen > 0) {
 				ox = cubics[cubicsLen - 2];
 				oy = cubics[cubicsLen - 1];
 			} else {
-				/* istanbul ignore next */
 				ox = absX;
-				/* istanbul ignore next */
 				oy = absY;
 			}
 			x = lx;
@@ -5218,7 +5157,6 @@ const transform2D = (path, a, b, c, d, e, f, originX, originY) => {
 			const absY = seg[2] + (isRelative ? oy : 0);
 			lx = a * absX + c * absY + e - originX + originX;
 			ly = b * absX + d * absY + f - originY + originY;
-			/* istanbul ignore else */
 			if (x !== lx && y !== ly) result.push([
 				"L",
 				lx,
@@ -5313,7 +5251,6 @@ const transformPath = (pathInput, transform) => {
 		}
 		if (result[0] === "L") {
 			[lx, ly] = projection2d(matrixInstance, [result[1], result[2]], origin);
-			/* istanbul ignore else */
 			if (x !== lx && y !== ly) result = [
 				"L",
 				lx,
@@ -5355,7 +5292,6 @@ const reverseCurve = (path) => {
 const roundPath = (path, roundOption) => {
 	let { round } = defaultOptions;
 	round = roundOption === "off" ? roundOption : typeof roundOption === "number" && roundOption >= 0 ? roundOption : typeof round === "number" && round >= 0 ? round : "off";
-	/* istanbul ignore else */
 	if (round === "off") return path.slice(0);
 	return iterate(path.slice(0), (segment) => {
 		return roundSegment(segment, round);
@@ -5815,7 +5751,6 @@ const simplifyPath = (pathInput, options) => {
 */
 const fixPath = (pathInput) => {
 	const pathArray = parsePathString(pathInput);
-	/* istanbul ignore else */
 	if (isClosedPath(pathArray)) {
 		const normalArray = normalizePath(pathArray);
 		const length = pathArray.length;
@@ -5988,7 +5923,6 @@ function getPathSplits(path, target) {
 					changed = true;
 					if (diff === 0) break;
 				}
-				/* istanbul ignore if - the clamp above makes this unreachable */
 				if (!changed) break;
 			}
 		} else {
@@ -6020,7 +5954,6 @@ function splitLinePathToCount(path, target) {
 	for (let i = 1; i < pathLen; i++) {
 		const [endX, endY] = path[i].slice(1);
 		const count = splits[i];
-		// istanbul ignore else
 		if (count >= 1) {
 			const subLines = splitLineToCount(currentX, currentY, endX, endY, count);
 			for (const sub of subLines) newPath.push([
@@ -6032,7 +5965,6 @@ function splitLinePathToCount(path, target) {
 		currentX = endX;
 		currentY = endY;
 	}
-	// istanbul ignore if - this might possibly be impossible to test
 	if (newPath.length !== target) console.warn(`${error}: requested ${target} segments, got ${newPath.length}. Adjusted on last segment.`);
 	return newPath;
 }
@@ -6091,7 +6023,6 @@ function splitCubicToCount(x1, y1, x2, y2, x3, y3, x4, y4, count) {
 * @returns The modified curve array with the target segment count
 */
 function splitCurvePathToCount(path, target) {
-	// istanbul ignore else
 	if (path.length < 2 || target <= 1) return path;
 	const splits = getPathSplits(path, target);
 	const newPath = [path[0]];
@@ -6102,7 +6033,6 @@ function splitCurvePathToCount(path, target) {
 		const seg = path[i];
 		const [endX, endY] = seg.slice(-2);
 		const count = splits[i];
-		// istanbul ignore else
 		if (count >= 1) {
 			const subs = splitCubicToCount(currentX, currentY, seg[1], seg[2], seg[3], seg[4], seg[5], seg[6], count);
 			for (const sub of subs) newPath.push([
@@ -6118,7 +6048,6 @@ function splitCurvePathToCount(path, target) {
 		currentX = endX;
 		currentY = endY;
 	}
-	// istanbul ignore if
 	if (newPath.length !== target) console.warn(`${error}: requested ${target} segments, got ${newPath.length}.`);
 	return newPath;
 }
@@ -6271,7 +6200,6 @@ const distributeIntervals = (lengths, extra) => {
 	const shares = lengths.map(() => 0);
 	if (extra <= 0) return shares;
 	const total = lengths.reduce((sum, length) => sum + length, 0);
-	/* istanbul ignore if */
 	if (total <= 0) return shares;
 	const remainders = [];
 	let used = 0;
@@ -7199,11 +7127,9 @@ const interHelper = (bez1, bez2, config) => {
 	for (let i = 0; i < n1; i++) for (let j = 0; j < n2; j++) {
 		const maxLimit = 1 + epsilon, di = points1[i], di1 = points1[i + 1], dj = points2[j], dj1 = points2[j + 1], ci = Math.abs(di1.x - di.x) < .001 ? "y" : "x", cj = Math.abs(dj1.x - dj.x) < .001 ? "y" : "x", is = intersect(di.x, di.y, di1.x, di1.y, dj.x, dj.y, dj1.x, dj1.y);
 		if (is) {
-			// istanbul ignore next 2
 			if (xy[is.x.toFixed(4)] == is.y.toFixed(4)) continue;
 			xy[is.x.toFixed(4)] = is.y.toFixed(4);
 			const t1 = di.t + Math.abs((is[ci] - di[ci]) / (di1[ci] - di[ci])) * (di1.t - di.t), t2 = dj.t + Math.abs((is[cj] - dj[cj]) / (dj1[cj] - dj[cj])) * (dj1.t - dj.t);
-			// istanbul ignore else
 			if (t1 >= 0 && t1 <= maxLimit && t2 >= 0 && t2 <= maxLimit) {
 				if (justCount) res++;
 				else res.push({
@@ -7267,7 +7193,6 @@ const pathsIntersection = (pathInput1, pathInput2, justCount = true) => {
 			x1m = x1;
 			y1m = y1;
 		} else {
-			/* istanbul ignore else */
 			if (seg1[0] == "C") {
 				bez1 = [
 					x1,
@@ -7297,7 +7222,6 @@ const pathsIntersection = (pathInput1, pathInput2, justCount = true) => {
 			}
 			for (let j = 0; j < pathLen2; j++) {
 				const seg2 = path2[j];
-				// istanbul ignore else
 				if (seg2[0] == "M") {
 					x2 = seg2[1];
 					y2 = seg2[2];
@@ -7325,684 +7249,6 @@ const pathsIntersection = (pathInput1, pathInput2, justCount = true) => {
 	}
 	return justCount ? countResult : pointsResult;
 };
-// src/main.ts
-/**
-* Returns the segments of the first sub-path of a path.
-*
-* @param segments - The source path segments
-* @returns The segments of the first sub-path
-*/
-const getFirstSubPath = (segments) => {
-	let end = segments.length;
-	for (let i = 1; i < segments.length; i++) if (segments[i][0].toUpperCase() === "M") {
-		end = i;
-		break;
-	}
-	return segments.slice(0, end);
-};
-/**
-* Creates a new SVGPathCommander instance with the following properties:
-* * segments: `pathArray`
-* * round: number
-* * origin: [number, number, number?]
-*
-* @class
-* @author thednp <https://github.com/thednp/svg-path-commander>
-* @returns a new SVGPathCommander instance
-*/
-var SVGPathCommander = class {
-	/**
-	* @constructor
-	* @param pathValue the path string
-	* @param config instance options
-	*/
-	constructor(pathValue, config) {
-		const instanceOptions = config || {};
-		const undefPath = typeof pathValue === "undefined";
-		if (undefPath || !pathValue.length) throw TypeError(`${error}: "pathValue" is ${undefPath ? "undefined" : "empty"}`);
-		this.segments = parsePathString(pathValue);
-		const { round: roundOption, origin: originOption } = instanceOptions;
-		let round;
-		if (Number.isInteger(roundOption) || roundOption === "off") round = roundOption;
-		else round = defaultOptions.round;
-		let origin = defaultOptions.origin;
-		/* istanbul ignore else */
-		if (Array.isArray(originOption) && originOption.length >= 2) {
-			const [originX, originY, originZ] = originOption.map(Number);
-			origin = [
-				!Number.isNaN(originX) ? originX : 0,
-				!Number.isNaN(originY) ? originY : 0,
-				!Number.isNaN(originZ) ? originZ : 0
-			];
-		}
-		this.round = round;
-		this.origin = origin;
-		return this;
-	}
-	/**
-	* Returns the path bounding box, equivalent to native `path.getBBox()`.
-	*
-	* @public
-	* @returns the pathBBox
-	*/
-	get bbox() {
-		return getPathBBox(this.segments);
-	}
-	/**
-	* Returns the total path length, equivalent to native `path.getTotalLength()`.
-	*
-	* @public
-	* @returns the path total length
-	*/
-	get length() {
-		return getTotalLength(this.segments);
-	}
-	/**
-	* Returns the path bounding box, equivalent to native `path.getBBox()`.
-	*
-	* @public
-	* @returns the pathBBox
-	*/
-	getBBox() {
-		return this.bbox;
-	}
-	/**
-	* Returns the total path length, equivalent to native `path.getTotalLength()`.
-	*
-	* @public
-	* @returns the path total length
-	*/
-	getTotalLength() {
-		return this.length;
-	}
-	/**
-	* Returns an `{x,y}` point in the path stroke at a given length,
-	* equivalent to the native `path.getPointAtLength()`.
-	*
-	* @public
-	* @param length the length
-	* @returns the requested point
-	*/
-	getPointAtLength(length) {
-		return getPointAtLength(this.segments, length);
-	}
-	/**
-	* Returns the properties of the path at a given length: the segment, the
-	* point at that length, the unit tangent vector, the unit normal vector
-	* and the angle of the tangent in degrees.
-	*
-	* @example
-	* ```ts
-	* new SVGPathCommander('M0 0L100 0').getPropertiesAtLength(50)
-	* // => { segment: ['L', 100, 0], index: 1, length: 100, lengthAtSegment: 0,
-	* //      point: { x: 50, y: 0 }, tangent: { x: 1, y: 0 },
-	* //      normal: { x: 0, y: 1 }, angle: 0 }
-	* ```
-	*
-	* @public
-	* @param length the length
-	* @returns the requested properties
-	*/
-	getPropertiesAtLength(length) {
-		return getPropertiesAtLength(this.segments, length);
-	}
-	/**
-	* Checks if a given point is inside the path.
-	*
-	* The path is flattened into polygons and the point is tested against them
-	* with the fill rule of the path: the `nonzero` rule counts the windings
-	* of the polygons around the point, the `evenodd` rule counts the
-	* crossings of the polygons with a ray from the point. A point on the
-	* boundary of the shape is inside of it.
-	*
-	* @example
-	* ```ts
-	* new SVGPathCommander('M0 0L100 0L100 100L0 100Z').isPointInPath({ x: 50, y: 50 })
-	* // => true
-	* ```
-	*
-	* @public
-	* @param point the given `{x,y}` point
-	* @param options the options of the test
-	* @returns the query result
-	*/
-	isPointInPath(point, options) {
-		return isPointInPath(this.segments, point, options);
-	}
-	/**
-	* Checks if a given point is in the stroke of the path.
-	*
-	* Without a width the point has to be on the path itself, within the
-	* distance epsilon of it. With a width the stroke is the band around the
-	* path: the point is in the stroke when it is at most half the width away
-	* from the path.
-	*
-	* @example
-	* ```ts
-	* new SVGPathCommander('M0 0L100 0').isPointInStroke({ x: 50, y: 5 }, { width: 10 })
-	* // => true
-	* ```
-	*
-	* @public
-	* @param point the given `{x,y}` point
-	* @param options the options of the test
-	* @returns the query result
-	*/
-	isPointInStroke(point, options) {
-		return isPointInStroke(this.segments, point, options);
-	}
-	/**
-	* Convert path to absolute values.
-	*
-	* @example
-	* ```ts
-	* new SVGPathCommander('M10 10l80 80').toAbsolute().toString()
-	* // => 'M10 10L90 90'
-	* ```
-	*
-	* @returns this for chaining
-	* @public
-	*/
-	toAbsolute() {
-		const { segments } = this;
-		this.segments = pathToAbsolute(segments);
-		return this;
-	}
-	/**
-	* Convert path to relative values.
-	*
-	* @example
-	* ```ts
-	* new SVGPathCommander('M10 10L90 90').toRelative().toString()
-	* // => 'M10 10l80 80'
-	* ```
-	*
-	* @returns this for chaining
-	* @public
-	*/
-	toRelative() {
-		const { segments } = this;
-		this.segments = pathToRelative(segments);
-		return this;
-	}
-	/**
-	* Convert path to cubic-bezier values. In addition, un-necessary `Z`
-	* segment is removed if previous segment extends to the `M` segment.
-	*
-	* @example
-	* ```ts
-	* new SVGPathCommander('M10 50q15 -25 30 0').toCurve().toString()
-	* // => 'M10 50C20 33.3333 30 33.3333 40 50'
-	* ```
-	*
-	* @returns this for chaining
-	* @public
-	*/
-	toCurve() {
-		const { segments } = this;
-		this.segments = pathToCurve(segments);
-		return this;
-	}
-	/**
-	* Reverse the order of the segments and their values.
-	*
-	* @example
-	* ```ts
-	* new SVGPathCommander('M0 0L100 0L100 100L0 100Z').reverse().toString()
-	* // => 'M0 100L100 100L100 0L0 0Z'
-	* ```
-	*
-	* @param onlySubpath - option to reverse all sub-paths except first
-	* @returns this for chaining
-	* @public
-	*/
-	reverse(onlySubpath) {
-		const { segments } = this;
-		const split = splitPath(segments);
-		const subPath = split.length > 1 ? split : false;
-		let path = [];
-		if (subPath) path = [onlySubpath ? getFirstSubPath(segments) : reversePath(subPath[0]), ...subPath.slice(1).map((x) => reversePath(x))].flat(1);
-		else path = onlySubpath ? segments : reversePath(segments);
-		this.segments = path.slice(0);
-		return this;
-	}
-	/**
-	* Reverse the sub-path at a given index of the path.
-	*
-	* The other sub-paths are left untouched.
-	*
-	* @example
-	* ```ts
-	* new SVGPathCommander('M0 0L100 0ZM0 100L100 100').reverseSubPath(1).toString()
-	* // => 'M0 0L100 0ZM100 100L0 100'
-	* ```
-	*
-	* @param index - the zero-based index of the sub-path to reverse
-	* @returns this for chaining
-	* @public
-	*/
-	reverseSubPath(index) {
-		const { segments } = this;
-		this.segments = reverseSubPath(segments, index);
-		return this;
-	}
-	/**
-	* Join another path to the path of the instance.
-	*
-	* The result holds two sub-paths and absolute values.
-	*
-	* @example
-	* ```ts
-	* new SVGPathCommander('M0 0L100 0').join('M0 100L100 100').toString()
-	* // => 'M0 0L100 0M0 100L100 100'
-	* ```
-	*
-	* @param path - the path string or `PathArray` to join
-	* @returns this for chaining
-	* @public
-	*/
-	join(path) {
-		const { segments } = this;
-		this.segments = joinPath(segments, path);
-		return this;
-	}
-	/**
-	* Normalize path in 2 steps:
-	* * convert `pathArray`(s) to absolute values
-	* * convert shorthand notation to standard notation
-	*
-	* @example
-	* ```ts
-	* new SVGPathCommander('M10 90s20 -80 40 -80s20 80 40 80').normalize().toString()
-	* // => 'M10 90C10 90 30 10 50 10C70 10 70 90 90 90'
-	* ```
-	*
-	* @returns this for chaining
-	* @public
-	*/
-	normalize() {
-		const { segments } = this;
-		this.segments = normalizePath(segments);
-		return this;
-	}
-	/**
-	* Optimize `pathArray` values:
-	* * convert segments to absolute and/or relative values
-	* * select segments with shortest resulted string
-	* * round values to the specified `decimals` option value
-	*
-	* @example
-	* ```ts
-	* new SVGPathCommander('M10 10L10 10L90 90').optimize().toString()
-	* // => 'M10 10v0l80 80'
-	* ```
-	*
-	* @returns this for chaining
-	* @public
-	*/
-	optimize() {
-		const { segments } = this;
-		const round = this.round === "off" ? 2 : this.round;
-		this.segments = optimizePath(segments, round);
-		return this;
-	}
-	/**
-	* Simplify a path within a geometric tolerance.
-	*
-	* Straight-line runs are reduced with Douglas-Peucker. Curve runs are
-	* fitted with cubic Béziers, while arcs and original curves are preserved
-	* whenever fitting would not reduce the segment count.
-	*
-	* @example
-	* ```ts
-	* new SVGPathCommander('M0 0L10 0L20 0L30 0').simplify(1).toString()
-	* // => 'M0 0L30 0'
-	* ```
-	*
-	* @param options - the tolerance of the simplification, or the options
-	* @returns this for chaining
-	* @public
-	*/
-	simplify(options) {
-		const { segments } = this;
-		this.segments = simplifyPath(segments, options);
-		return this;
-	}
-	/**
-	* Offset the path along its normals.
-	*
-	* The path is sampled along its length, every sample is shifted along the
-	* normal of the path and the result is a path of straight lines. The
-	* corners of the path are joined and the ends of an open path are capped.
-	*
-	* The `side` option is literal: the left side is the left normal of the
-	* direction of travel, the same normal `getPropertiesAtLength()` returns.
-	* The `both` side is the outline of the stroke, the band between the two
-	* sides of the path.
-	*
-	* The offset is not cleaned up: an offset distance larger than the local
-	* radius of curvature of the path produces a self-crossing curve.
-	*
-	* @example
-	* ```ts
-	* new SVGPathCommander('M0 0L100 0').offset(10).toString()
-	* // => 'M0 10L100 10'
-	* ```
-	*
-	* @param distance - the offset distance
-	* @param options - the options of the offset
-	* @returns this for chaining
-	* @public
-	*/
-	offset(distance, options) {
-		const { segments } = this;
-		this.segments = offsetPath(segments, distance, options);
-		return this;
-	}
-	/**
-	* Transform path using values from an `Object` defined as `transformObject`.
-	*
-	* @see TransformObject for a quick reference
-	*
-	* @param source a `transformObject` as described above
-	* @returns this for chaining
-	* @public
-	*/
-	transform(source) {
-		if (!source || typeof source !== "object" || typeof source === "object" && ![
-			"translate",
-			"rotate",
-			"skew",
-			"scale"
-		].some((x) => x in source)) return this;
-		const { segments, origin: [cx, cy, cz] } = this;
-		const transform = {};
-		for (const [k, v] of Object.entries(source))
- // istanbul ignore else
-		if (k === "skew" && Array.isArray(v)) transform[k] = v.map(Number);
-		else if ((k === "rotate" || k === "translate" || k === "origin" || k === "scale") && Array.isArray(v)) transform[k] = v.map(Number);
-		else if (k !== "origin" && !Number.isNaN(Number(v))) transform[k] = Number(v);
-		const { origin } = transform;
-		if (Array.isArray(origin) && origin.length >= 2) {
-			const [originX, originY, originZ] = origin.map(Number);
-			transform.origin = [
-				!Number.isNaN(originX) ? originX : cx,
-				!Number.isNaN(originY) ? originY : cy,
-				originZ !== void 0 && !Number.isNaN(originZ) ? originZ : cz
-			];
-		} else transform.origin = [
-			cx,
-			cy,
-			cz
-		];
-		this.segments = transformPath(segments, transform);
-		return this;
-	}
-	/**
-	* Rotate path 180deg vertically.
-	*
-	* @example
-	* ```ts
-	* const path = new SVGPathCommander('M0 0L100 0L100 100L0 100Z')
-	* path.flipX().toString()
-	* ```
-	*
-	* @returns this for chaining
-	* @public
-	*/
-	flipX() {
-		const { cx, cy } = this.bbox;
-		this.transform({
-			rotate: [
-				0,
-				180,
-				0
-			],
-			origin: [
-				cx,
-				cy,
-				0
-			]
-		});
-		return this;
-	}
-	/**
-	* Rotate path 180deg horizontally.
-	*
-	* @example
-	* ```ts
-	* const path = new SVGPathCommander('M0 0L100 0L100 100L0 100Z')
-	* path.flipY().toString()
-	* ```
-	*
-	* @returns this for chaining
-	* @public
-	*/
-	flipY() {
-		const { cx, cy } = this.bbox;
-		this.transform({
-			rotate: [
-				180,
-				0,
-				0
-			],
-			origin: [
-				cx,
-				cy,
-				0
-			]
-		});
-		return this;
-	}
-	/**
-	* Export the current path to be used
-	* for the `d` (description) attribute.
-	*
-	* @public
-	* @returns the path string
-	*/
-	toString() {
-		return pathToString(this.segments, this.round);
-	}
-	/**
-	* Remove the instance.
-	*
-	* @public
-	* @returns void
-	*/
-	dispose() {
-		Object.keys(this).forEach((key) => delete this[key]);
-	}
-	/** The default instance options. */
-	static options = defaultOptions;
-	/**
-	* The DOMMatrix shim used for transformations.
-	* @see https://github.com/thednp/dommatrix
-	*/
-	static CSSMatrix = CSSMatrix;
-	/** The tools for elliptical arc computation. */
-	static arcTools = arcTools;
-	/** The tools for Bezier curve computation. */
-	static bezierTools = bezierTools;
-	/** The tools for cubic Bezier computation. */
-	static cubicTools = cubicTools;
-	/** The tools for line segment computation. */
-	static lineTools = lineTools;
-	/** The tools for polygon computation. */
-	static polygonTools = polygonTools;
-	/** The tools for quadratic Bezier computation. */
-	static quadTools = quadTools;
-	/** Parses a path string value or object and returns an array */
-	static pathToAbsolute = pathToAbsolute;
-	/** Parses a path string value or object and returns an array */
-	static pathToRelative = pathToRelative;
-	/** Parses a path string or PathArray and returns a new one */
-	static pathToCurve = pathToCurve;
-	/** Returns a valid `d` attribute string value created */
-	static pathToString = pathToString;
-	/** Returns the square root of the distance */
-	static distanceSquareRoot = distanceSquareRoot;
-	/** Returns the coordinates of a specified distance */
-	static midPoint = midPoint;
-	/** Returns an {x,y} vector rotated by a given */
-	static rotateVector = rotateVector;
-	/** Rounds a number to the specified number of decimal places. */
-	static roundTo = roundTo;
-	/** Parses a path string value and returns an array */
-	static parsePathString = parsePathString;
-	/** Breaks the parsing of a pathString once a segment is finalized. */
-	static finalizeSegment = finalizeSegment;
-	/** Error message prefix used when a path string cannot be parsed. */
-	static invalidPathValue = invalidPathValue;
-	/** Checks if the character is an A (arc-to) path command. */
-	static isArcCommand = isArcCommand;
-	/** Checks if a character is a digit. */
-	static isDigit = isDigit;
-	/** Checks if the character is or belongs to a number. */
-	static isDigitStart = isDigitStart;
-	/** Checks if the character is a MoveTo command. */
-	static isMoveCommand = isMoveCommand;
-	/** Checks if the character is a path command. */
-	static isPathCommand = isPathCommand;
-	/** Checks if the character is a space. */
-	static isSpace = isSpace;
-	/** The number of parameters for each path command. */
-	static paramsCount = paramsCounts;
-	/** Default parser parameters object used to track position state */
-	static paramsParser = paramsParser;
-	/** The `PathParser` is used by the `parsePathString` static method */
-	static PathParser = PathParser;
-	/** Validates an A (arc-to) specific path command value. */
-	static scanFlag = scanFlag;
-	/** Validates every character of the path string, */
-	static scanParam = scanParam;
-	/** Scans every character in the path string to determine */
-	static scanSegment = scanSegment;
-	/** Points the parser to the next character in the */
-	static skipSpaces = skipSpaces;
-	/** Small threshold value used for floating-point distance comparisons in path calculations. */
-	static distanceEpsilon = DISTANCE_EPSILON;
-	/** Checks a `PathArray` for an unnecessary `Z` segment */
-	static fixPath = fixPath;
-	/** Returns the point in path closest to a given point. */
-	static getClosestPoint = getClosestPoint;
-	/** Check if a path is drawn clockwise and returns true if so, */
-	static getDrawDirection = getDrawDirection;
-	/** Returns the area of a single cubic-bezier segment. */
-	static getPathArea = getPathArea;
-	/** Calculates the bounding box of a path. */
-	static getPathBBox = getPathBBox;
-	/** Returns [x,y] coordinates of a point at a given length along a path. */
-	static getPointAtLength = getPointAtLength;
-	/** Returns the segment, its index and length as well as */
-	static getPropertiesAtLength = getPropertiesAtLength;
-	/** Returns the point and segment in path closest to a given point as well as */
-	static getPropertiesAtPoint = getPropertiesAtPoint;
-	/** Returns the segment at a given length. */
-	static getSegmentAtLength = getSegmentAtLength;
-	/** Returns the path segment which contains a given point. */
-	static getSegmentOfPoint = getSegmentOfPoint;
-	/** Returns the total length of a path, equivalent to `shape.getTotalLength()`. */
-	static getTotalLength = getTotalLength;
-	/** Iterates an array to check if it's a `pathArray` */
-	static isAbsoluteArray = isAbsoluteArray;
-	/** Iterates an array to check if it's a `pathArray` */
-	static isCurveArray = isCurveArray;
-	/** Checks if a path is a polygon (only M, L, H, V, Z commands). */
-	static isPolygonArray = isPolygonArray;
-	/** Iterates an array to check if it's a `pathArray` */
-	static isNormalizedArray = isNormalizedArray;
-	/** Iterates an array to check if it's an actual `pathArray`. */
-	static isPathArray = isPathArray;
-	/** Checks if a given point is in the stroke of a path. */
-	static isPointInStroke = isPointInStroke;
-	/** Checks if a given point is inside a path. */
-	static isPointInPath = isPointInPath;
-	/** Iterates an array to check if it's a `pathArray` */
-	static isRelativeArray = isRelativeArray;
-	/** Parses a path string value to determine its validity */
-	static isValidPath = isValidPath;
-	/** Samples points from a path to form a polygon approximation. */
-	static samplePolygon = samplePolygon;
-	/** Supported shapes and their specific parameters. */
-	static shapeParams = shapeParams;
-	/** Returns a new `<path>` element created from attributes of a `<line>`, `<polyline>`, */
-	static shapeToPath = shapeToPath;
-	/** Returns a new PathArray from line attributes. */
-	static shapeToPathArray = shapeToPathArray;
-	/** Returns an absolute segment of a `PathArray` object. */
-	static absolutizeSegment = absolutizeSegment;
-	/** Converts A (arc-to) segments to C (cubic-bezier-to). */
-	static arcToCubic = arcToCubic;
-	/** Returns a transformation matrix to apply to `<path>` elements. */
-	static getSVGMatrix = getSVGMatrix;
-	/** Iterates over a `PathArray`, executing a callback for each segment. */
-	static iterate = iterate;
-	/** Converts an L (line-to) segment to C (cubic-bezier). */
-	static lineToCubic = lineToCubic;
-	/** Parses a path string or PathArray, then iterates the result for: */
-	static normalizePath = normalizePath;
-	/** Normalizes a single segment of a `pathArray` object. */
-	static normalizeSegment = normalizeSegment;
-	/** Offsets a path along its normals. */
-	static offsetPath = offsetPath;
-	/** Optimizes a PathArray: */
-	static optimizePath = optimizePath;
-	/** Transforms a specified point using a matrix, returning a new */
-	static projection2d = projection2d;
-	/** Converts a Q (quadratic-bezier) segment to C (cubic-bezier). */
-	static quadToCubic = quadToCubic;
-	/** Returns a relative segment of a `PathArray` object. */
-	static relativizeSegment = relativizeSegment;
-	/** Reverses all segments of a `pathArray` */
-	static reverseCurve = reverseCurve;
-	/** Reverses all segments of a PathArray and returns a new PathArray */
-	static reversePath = reversePath;
-	/** Reverses the sub-path at a given index of a path. */
-	static reverseSubPath = reverseSubPath;
-	/** Joins two paths into a single path with two sub-paths. */
-	static joinPath = joinPath;
-	/** Rounds the values of a `pathArray` instance to */
-	static roundPath = roundPath;
-	/** Rounds the numeric values of a path segment to the specified precision. */
-	static roundSegment = roundSegment;
-	/** Converts any segment to C (cubic-bezier). */
-	static segmentToCubic = segmentToCubic;
-	/** Shorten a single segment of a `pathArray` object. */
-	static shortenSegment = shortenSegment;
-	/** Simplifies straight-line runs and curve runs while preserving sub-paths and closures. */
-	static simplifyPath = simplifyPath;
-	/** Split a path string or PathArray into an array of sub-paths. */
-	static splitPath = splitPath;
-	/** Equalizes two paths for morphing (single/multi subpath). */
-	static equalizePaths = equalizePaths;
-	/** Equalizes two paths for morphing (single subpath only). */
-	static equalizeSegments = equalizeSegments;
-	/** Equalizes two paths for morphing, the recommended entry point. */
-	static equalize = equalize;
-	/** Resamples a path to a given number of points, spread evenly by length. */
-	static resamplePath = resamplePath;
-	/** Split a cubic Bézier into two cubics at parameter t [0–1]. */
-	static splitCubicSegment = splitCubicSegment;
-	/** Apply a 2D / 3D transformation to a PathArray. */
-	static transformPath = transformPath;
-	/** Checks if a point is inside a bounding box. */
-	static isPointInsideBBox = isPointInsideBBox;
-	/** Finds intersection points between two paths. */
-	static pathsIntersection = pathsIntersection;
-	/** Checks if two bounding boxes intersect. */
-	static boundingBoxIntersect = boundingBoxIntersect;
-	/** Determines if an SVG path contains multiple subpaths. */
-	static isMultiPath = isMultiPath;
-	/** Check if a PathArray is closed, which means its last segment is a Z. */
-	static isClosedPath = isClosedPath;
-	/** Checks if a path is a polyline (only M, L, H, V commands). */
-	static isPolylineArray = isPolylineArray;
-	/** The library version. */
-	static version = version;
-};
-// src/index.ts
-var src_default = SVGPathCommander;
-export { SVGPathCommander, src_default as default };
+export { PathParser, absolutizeSegment, arcToCubic, arcTools, bezierTools, boundingBoxIntersect, cubicTools, DISTANCE_EPSILON as distanceEpsilon, distanceSquareRoot, equalize, equalizePaths, equalizeSegments, finalizeSegment, fixPath, getClosestPoint, getDrawDirection, getPathArea, getPathBBox, getPointAtLength, getPropertiesAtLength, getPropertiesAtPoint, getSVGMatrix, getSegmentAtLength, getSegmentOfPoint, getTotalLength, invalidPathValue, isAbsoluteArray, isArcCommand, isClosedPath, isCurveArray, isDigit, isDigitStart, isMoveCommand, isMultiPath, isNormalizedArray, isPathArray, isPathCommand, isPointInPath, isPointInStroke, isPointInsideBBox, isPolygonArray, isPolylineArray, isRelativeArray, isSpace, isValidPath, iterate, joinPath, lineToCubic, lineTools, midPoint, normalizePath, normalizeSegment, offsetPath, optimizePath, paramsCounts, paramsParser, parsePathString, pathToAbsolute, pathToCurve, pathToRelative, pathToString, pathsIntersection, polygonTools, projection2d, quadToCubic, quadTools, relativizeSegment, resamplePath, reverseCurve, reversePath, reverseSubPath, rotateVector, roundPath, roundSegment, roundTo, scanFlag, scanParam, scanSegment, segmentToCubic, shapeParams, shapeToPath, shapeToPathArray, shortenSegment, simplifyPath, skipSpaces, splitCubicSegment, splitPath, transformPath };
 
-//# sourceMappingURL=index.mjs.map
+//# sourceMappingURL=util.js.map
