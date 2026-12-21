@@ -28,40 +28,43 @@
     "type": "git",
     "url": "git+https://github.com/thednp/svg-path-commander.git"
   },
+  "source": "./src/index.ts",
   "files": [
     "dist",
-    "package.json",
     "README.md",
+    "LICENSE",
     "AGENTS.md",
     "CLAUDE.md",
     "CHANGELOG.md",
     "llms.txt",
-    "LICENSE"
+    "package.json"
   ],
   "type": "module",
   "sideEffects": false,
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
+  "main": "./dist/index.mjs",
+  "module": "./dist/index.mjs",
   "browser": "./dist/index.min.js",
-  "types": "./dist/index.d.ts",
+  "types": "./dist/index.d.mts",
   "exports": {
-    ".": "./dist/index.js",
-    "./util": "./dist/util.js",
-    "./package.json": "./package.json"
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs",
+      "default": "./dist/index.mjs"
+    }
   },
   "scripts": {
+    "prepare": "vp config",
     "pre-test": "vpr clean-coverage",
-    "dev": "vp dev docs --port 3000",
-    "test": "vp test",
-    "test:ui": "vp test --ui --watch",
-    "test:watch": "vp test --watch",
     "clean-coverage": "rm -rf coverage .nyc_output",
-    "format": "vp fmt src",
-    "bench": "node scripts/bench.js",
+    "test": "vpr pre-test && vp test",
+    "test:watch": "vpr pre-test && vp test watch",
+    "test:ui": "vp test --ui --watch",
+    "format": "vp fmt src test",
     "build": "vp pack && vpr copy-docs",
-    "copy-docs": "cp dist/index.min.js docs/index.min.js && cp dist/index.min.js.map docs/index.min.js.map",
+    "copy-docs": "cp dist/index.js docs/index.min.js && cp dist/index.js.map docs/index.min.js.map",
     "prepublishOnly": "vp up --latest && vpr build && vp check --fix",
-    "prepare": "vp config"
+    "dev": "vp dev docs --port 3000",
+    "bench": "node scripts/bench.js"
   },
   "dependencies": {
     "@thednp/dommatrix": "^3.1.7"
@@ -70,10 +73,9 @@
     "@types/node": "^26.6.12",
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-istanbul": "catalog:",
-    "@vitest/ui": "catalog:",
     "happy-dom": "^21.0.4",
     "playwright": "^1.66.1",
-    "typescript": "^7.1.2",
+    "typescript": "7.1.2",
     "vite-plus": "catalog:"
   }
 }

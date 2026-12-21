@@ -1,9 +1,9 @@
 import { expect, test, describe, beforeEach, vi } from "vite-plus/test";
-import SVGPathCommander, { TransformObject } from "../src/index";
-import { invalidPathValue } from "../src/parser/invalidPathValue";
-import { error } from "../src/util/error";
+import SVGPathCommander, { TransformObject } from "../src/index.ts";
+import { invalidPathValue } from "../src/parser/invalidPathValue.ts";
+import { error } from "../src/util/error.ts";
 
-import getMarkup from "./fixtures/getMarkup";
+import getMarkup from "./fixtures/getMarkup.ts";
 import shapes from "./fixtures/shapes";
 import simpleShapes from "./fixtures/simpleShapes";
 

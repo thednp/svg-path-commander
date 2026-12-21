@@ -12,9 +12,6 @@ catalogs:
     '@vitest/coverage-istanbul':
       specifier: 5.1.2
       version: 5.1.2
-    '@vitest/ui':
-      specifier: 5.1.2
-      version: 5.1.2
     vite-plus:
       specifier: 1.11.1
       version: 1.11.1
@@ -40,9 +37,6 @@ importers:
       '@vitest/coverage-istanbul':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
-      '@vitest/ui':
-        specifier: 'catalog:'
-        version: 5.1.2(vitest@5.1.2)
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -50,7 +44,7 @@ importers:
         specifier: ^1.66.1
         version: 1.66.1
       typescript:
-        specifier: ^7.1.2
+        specifier: 7.1.2
         version: 7.1.2
       vite-plus:
         specifier: 'catalog:'

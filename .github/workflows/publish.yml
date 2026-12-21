@@ -13,7 +13,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Sets up Vite+, the Node.js runtime, the package manager and the
       # dependency cache; `vp install` runs as part of the setup.

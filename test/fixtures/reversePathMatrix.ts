@@ -1,4 +1,4 @@
-import type { CSegment, PathArray, PathSegment, PointTuple, QSegment } from "../../src/types";
+import type { CSegment, PathArray, PathSegment, PointTuple, QSegment } from "../../src/types.ts";
 
 /** The path commands exercised by the reversal matrix. */
 export const reverseCommands = ["L", "H", "V", "C", "S", "Q", "T"] as const;

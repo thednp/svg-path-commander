@@ -5,30 +5,30 @@ import SVGPathCommander, {
   type CurveArray,
   type ShapeTypes,
   PolylineArray,
-} from "../src/index";
+} from "../src/index.ts";
 // import SVGPathCommanderUtil from '~/util';
-import { invalidPathValue } from "../src/parser/invalidPathValue";
-import { error } from "../src/util/error";
-import { getRotatedPath, getRotations } from "../src/morph/getRotatedPath";
-import { samplePolygon } from "../src/morph/samplePolygon";
-import { getPathSplits } from "../src/morph/getPathSplits";
-import { pathToPolyline } from "../src/morph/pathToPolyline";
-import { splitCurvePathToCount } from "../src/morph/splitCurvePathToCount";
-import { splitLinePathToCount } from "../src/morph/splitLinePathToCount";
-import splitLineToCount from "../src/morph/splitLineToCount";
-import { classifyPaths } from "../src/morph/classifyPaths";
-import { matchPaths } from "../src/morph/matchPaths";
-import { getPolyPath } from "../src/util/shapeToPathArray";
+import { invalidPathValue } from "../src/parser/invalidPathValue.ts";
+import { error } from "../src/util/error.ts";
+import { getRotatedPath, getRotations } from "../src/morph/getRotatedPath.ts";
+import { samplePolygon } from "../src/morph/samplePolygon.ts";
+import { getPathSplits } from "../src/morph/getPathSplits.ts";
+import { pathToPolyline } from "../src/morph/pathToPolyline.ts";
+import { splitCurvePathToCount } from "../src/morph/splitCurvePathToCount.ts";
+import { splitLinePathToCount } from "../src/morph/splitLinePathToCount.ts";
+import splitLineToCount from "../src/morph/splitLineToCount.ts";
+import { classifyPaths } from "../src/morph/classifyPaths.ts";
+import { matchPaths } from "../src/morph/matchPaths.ts";
+import { getPolyPath } from "../src/util/shapeToPathArray.ts";
 import {
   buildPathLengthTable,
   buildPathLengthTableFromMeasures,
-} from "../src/util/pathLengthTable";
-import { measureSegments } from "../src/util/measureSegments";
-import { segmentStringLength } from "../src/process/segmentStringLength";
-import { iterate } from "../src/process/iterate";
-import { distanceToSegment } from "../src/math/distanceToSegment";
-import { flattenPath } from "../src/process/flattenPath";
-import { fitCubic } from "../src/process/fitCubic";
+} from "../src/util/pathLengthTable.ts";
+import { measureSegments } from "../src/util/measureSegments.ts";
+import { segmentStringLength } from "../src/process/segmentStringLength.ts";
+import { iterate } from "../src/process/iterate.ts";
+import { distanceToSegment } from "../src/math/distanceToSegment.ts";
+import { flattenPath } from "../src/process/flattenPath.ts";
+import { fitCubic } from "../src/process/fitCubic.ts";
 import {
   boundingBoxIntersect as boundingBoxIntersectFromUtil,
   equalize as equalizeFromUtil,
@@ -47,23 +47,23 @@ import type {
   MorphPathArray,
   NormalArray,
   PathFeature,
-} from "../src/types";
-import type { SegmentProperties } from "../src/interface";
+} from "../src/types.ts";
+import type { SegmentProperties } from "../src/interface.ts";
 
-import getMarkup from "./fixtures/getMarkup";
+import getMarkup from "./fixtures/getMarkup.ts";
 import simpleShapes from "./fixtures/simpleShapes";
 import shapes from "./fixtures/shapes";
-import shapeObjects from "./fixtures/shapeObjects";
-import { intersectionFixtures, equalizeFixtures } from "./fixtures/intersectionEqualize";
+import shapeObjects from "./fixtures/shapeObjects.ts";
+import { intersectionFixtures, equalizeFixtures } from "./fixtures/intersectionEqualize.ts";
 import {
   buildReverseCase,
   commandSequences,
   expectedReverse,
   sameGeometry,
-} from "./fixtures/reversePathMatrix";
+} from "./fixtures/reversePathMatrix.ts";
 
 import "../docs/assets/style.css";
-import { defaultOptions } from "../src/options/options";
+import { defaultOptions } from "../src/options/options.ts";
 
 /**
  * Returns the segment metadata of a segment lookup, without the frame.
