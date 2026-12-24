@@ -74,6 +74,7 @@
     "happy-dom": "^21.0.4",
     "playwright": "^1.66.1",
     "typescript": "7.1.2",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
   }
 }

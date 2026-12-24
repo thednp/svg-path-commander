@@ -26,8 +26,8 @@ jobs:
           run-install: '{"args":["--frozen-lockfile"]}'
           registry-url: "https://registry.npmjs.org"
 
-      - name: Install Playwright
-        run: vpx playwright install
+      - name: Install Playwright Chromium
+        run: vpx playwright install --with-deps chromium
 
       - name: Lint
         run: vp check
