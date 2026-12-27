@@ -2092,6 +2092,7 @@ const pathToCurve = (pathInput) => {
 	const params = { ...paramsParser };
 	const path = parsePathString(pathInput);
 	let prevCommand = null;
+	let arcRest = 0;
 	return iterate(path, (seg, index, lastX, lastY) => {
 		params.x = lastX;
 		params.y = lastY;
@@ -2101,11 +2102,14 @@ const pathToCurve = (pathInput) => {
 			params.my = normalSegment[2];
 		}
 		let result = segmentToCubic(normalSegment, params);
+		prevCommand = arcRest > 0 ? "A" : normalSegment[0];
+		arcRest = Math.max(arcRest - 1, 0);
 		if (result[0] === "C" && result.length > 7) {
 			const values = result;
 			const segments = [];
 			for (let i = 7; i < values.length; i += 6) segments.push(["C"].concat(values.slice(i, i + 6)));
 			path.splice(index + 1, 0, ...segments);
+			arcRest = segments.length;
 			result = values.slice(0, 7);
 		}
 		const seglen = result.length;
@@ -2118,7 +2122,6 @@ const pathToCurve = (pathInput) => {
 			params.x2 = null;
 			params.y2 = null;
 		}
-		prevCommand = normalSegment[0];
 		return result;
 	});
 };
@@ -5203,7 +5206,11 @@ const transform2D = (path, a, b, c, d, e, f, originX, originY) => {
 			continue;
 		}
 		{
-			const piece = [outCommand];
+			const piece = absCommand === "S" && i > 0 && "Aa".includes(path[i - 1][0]) ? [
+				"C",
+				x,
+				y
+			] : [outCommand];
 			const segLen = seg.length;
 			for (let j = 1; j < segLen; j += 2) {
 				const absX = seg[j] + (isRelative ? ox : 0);
@@ -5258,6 +5265,8 @@ const transformPath = (pathInput, transform) => {
 	let ly = 0;
 	let j = 0;
 	let jj = 0;
+	let arcRest = null;
+	let isAfterArc = false;
 	return iterate(path, (seg, index, lastX, lastY) => {
 		const [pathCommand] = seg;
 		const absCommand = pathCommand.toUpperCase();
@@ -5270,10 +5279,17 @@ const transformPath = (pathInput, transform) => {
 			"L",
 			absoluteSegment[1],
 			lastY
+		] : absCommand === "S" && isAfterArc ? [
+			"C",
+			lastX,
+			lastY,
+			...absoluteSegment.slice(1)
 		] : absoluteSegment;
+		isAfterArc = absCommand === "A" || seg === arcRest;
 		if (result[0] === "C" && result.length > 7) {
 			const tempSegment = result.slice(0, 7);
-			path.splice(index + 1, 0, ["C"].concat(result.slice(7)));
+			arcRest = ["C"].concat(result.slice(7));
+			path.splice(index + 1, 0, arcRest);
 			result = tempSegment;
 		}
 		if (result[0] === "L") {
