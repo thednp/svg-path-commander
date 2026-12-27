@@ -22,6 +22,8 @@ export const pathToCurve = <T extends PathArray>(pathInput: string | T): CurveAr
   const params = { ...paramsParser };
   const path = parsePathString(pathInput);
   let prevCommand: PathCommand | null = null;
+  // how many of the next segments belong to the arc converted last
+  let arcRest = 0;
   // let mx = 0;
   // let my = 0;
 
@@ -34,6 +36,9 @@ export const pathToCurve = <T extends PathArray>(pathInput: string | T): CurveAr
       params.my = normalSegment[2];
     }
     let result = segmentToCubic(normalSegment, params);
+    // a cubic segment made from an arc has no reflectable control point
+    prevCommand = arcRest > 0 ? "A" : normalSegment[0];
+    arcRest = Math.max(arcRest - 1, 0);
     const isLongArc = result[0] === "C" && result.length > 7;
 
     if (isLongArc) {
@@ -46,6 +51,7 @@ export const pathToCurve = <T extends PathArray>(pathInput: string | T): CurveAr
         segments.push(["C" as AbsoluteCommand | number].concat(values.slice(i, i + 6)) as CSegment);
       }
       path.splice(index + 1, 0, ...segments);
+      arcRest = segments.length;
       result = values.slice(0, 7) as CSegment;
     }
 
@@ -61,7 +67,6 @@ export const pathToCurve = <T extends PathArray>(pathInput: string | T): CurveAr
       params.x2 = null;
       params.y2 = null;
     }
-    prevCommand = normalSegment[0];
 
     return result;
   }) as CurveArray;
