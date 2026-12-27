@@ -184,7 +184,10 @@ const transform2D = (
     }
 
     {
-      const piece = [outCommand] as [AbsoluteCommand, ...number[]];
+      // the arc before this segment is a cubic now, an S segment would
+      // reflect its control point
+      const isAfterArc = absCommand === "S" && i > 0 && "Aa".includes(path[i - 1][0] as string);
+      const piece = (isAfterArc ? ["C", x, y] : [outCommand]) as [AbsoluteCommand, ...number[]];
       const segLen = seg.length;
       for (let j = 1; j < segLen; j += 2) {
         const absX = (seg[j] as number) + (isRelative ? ox : 0);
@@ -267,6 +270,9 @@ export const transformPath = <T extends PathArray>(
   // segment params iteration index and length
   let j = 0;
   let jj = 0;
+  // the part of a long arc that is not converted yet
+  let arcRest: PathSegment | null = null;
+  let isAfterArc = false;
 
   return iterate(path, (seg, index, lastX, lastY) => {
     const [pathCommand] = seg;
@@ -295,18 +301,19 @@ export const transformPath = <T extends PathArray>(
           ? (["L", lastX, absoluteSegment[1]] as LSegment)
           : absCommand === "H"
             ? (["L", absoluteSegment[1], lastY] as LSegment)
-            : absoluteSegment;
+            : absCommand === "S" && isAfterArc
+              ? // the arc before is a cubic now, an S segment would reflect its control point
+                (["C", lastX, lastY, ...absoluteSegment.slice(1)] as CSegment)
+              : absoluteSegment;
+    isAfterArc = absCommand === "A" || seg === arcRest;
 
     // update pathCommand
     const isLongArc = result[0] === "C" && result.length > 7;
 
     if (isLongArc) {
       const tempSegment = result.slice(0, 7) as CSegment;
-      path.splice(
-        index + 1,
-        0,
-        ["C" as (typeof result)[0] | number].concat(result.slice(7)) as CSegment,
-      );
+      arcRest = ["C" as (typeof result)[0] | number].concat(result.slice(7)) as CSegment;
+      path.splice(index + 1, 0, arcRest);
       result = tempSegment;
     }
 

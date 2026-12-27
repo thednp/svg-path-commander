@@ -2915,7 +2915,15 @@ describe("S/s shorthand and arc bounds fixes", () => {
 });
 
 describe("Arc conversion fixes", () => {
-  const { arcToCubic, getTotalLength, pathToCurve, pathToString } = SVGPathCommander;
+  const {
+    arcToCubic,
+    getTotalLength,
+    normalizePath,
+    pathToAbsolute,
+    pathToCurve,
+    pathToString,
+    transformPath,
+  } = SVGPathCommander;
 
   test("Can convert a zero radius arc to a straight line", () => {
     const curve = pathToCurve("M0 0A0 0 0 1 1 100 100");
@@ -2979,6 +2987,33 @@ describe("Arc conversion fixes", () => {
     expect(last[2]).to.be.closeTo(16.6667, 0.001);
     expect(last[last.length - 2]).to.be.closeTo(100, 0.001);
     expect(last[last.length - 1]).to.be.closeTo(50, 0.001);
+  });
+
+  test("Can convert an S following a long arc with the current point as control point", () => {
+    const path = "M0 0A10 10 0 0 1 20 0S40 30 50 0";
+    const curve = pathToCurve(path);
+    expect(curve[curve.length - 1]).to.deep.equal(["C", 20, 0, 40, 30, 50, 0]);
+    expect(getTotalLength(curve)).to.be.closeTo(getTotalLength(path), 0.05);
+  });
+
+  test("Can transform an S following an arc without changing the shape", () => {
+    const paths = ["M0 0A10 10 0 0 1 20 0S40 30 50 0", "M0 0a10 10 0 0 1 10 10s20 30 30 0"];
+    for (const path of paths) {
+      const absolute = pathToAbsolute(path);
+      const [, x, y] = normalizePath(path)[2] as [string, number, number];
+      const s = absolute[2].slice(1) as number[];
+
+      const translated = transformPath(path, { translate: [5, 7] });
+      expect(translated[translated.length - 1]).to.deep.equal(
+        ["C", x + 5, y + 7].concat(s.map((v, i) => v + (i % 2 ? 7 : 5)) as []),
+      );
+
+      // the arc and the S are transformed one by one with a 3D transform
+      const transform = { rotate: [25, 40, 10] as [number, number, number] };
+      const projected = transformPath(path, transform);
+      const expected = transformPath(normalizePath(path), transform);
+      expect(projected).to.deep.equal(expected);
+    }
   });
 });
 
