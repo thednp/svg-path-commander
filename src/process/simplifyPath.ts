@@ -91,7 +91,7 @@ export const simplifyPath = (
       );
     const { totalLength } = buildPathLengthTable(subPath);
     const step = Math.max(tolerance / SAMPLE_SHARE, totalLength / MAX_SAMPLES);
-    const samples = samplePath(subPath, step);
+    const samples = samplePath(subPath, step, !straight);
     const start = samples[0];
 
     if (straight) {
