@@ -4050,6 +4050,24 @@ describe("Path simplification", () => {
     expect(maxDeviation(path, simplified)).to.be.at.most(0.1);
   });
 
+  test("Can keep the straight sides of a path with curves", () => {
+    const paths = [
+      // a rounded rectangle, closed on the last arc
+      "M10 0H90A10 10 0 0 1 100 10V50A10 10 0 0 1 90 60H10A10 10 0 0 1 0 50V10A10 10 0 0 1 10 0Z",
+      // the last side is the close segment
+      "M10 0H90A10 10 0 0 1 100 10V50A10 10 0 0 1 90 60H10A10 10 0 0 1 0 50V0Z",
+      // two sides split in half, joined by a corner
+      "M0 0L50 0L100 0C110 0 120 10 120 20L120 60L120 100",
+    ];
+
+    for (const path of paths) {
+      for (const tolerance of [0.1, 0.5, 1]) {
+        const simplified = simplifyPath(path, tolerance);
+        expect(maxDeviation(path, simplified)).to.be.at.most(tolerance);
+      }
+    }
+  });
+
   test("Can keep an already minimal arc and its geometry", () => {
     expect(simplifyPath("M0 0A50 50 0 0 1 100 0", 1)).to.deep.equal([
       ["M", 0, 0],
