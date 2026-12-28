@@ -29,6 +29,7 @@ import { iterate } from "../src/process/iterate.ts";
 import { distanceToSegment } from "../src/math/distanceToSegment.ts";
 import { flattenPath } from "../src/process/flattenPath.ts";
 import { fitCubic } from "../src/process/fitCubic.ts";
+import { samplePath } from "../src/process/samplePath.ts";
 import {
   boundingBoxIntersect as boundingBoxIntersectFromUtil,
   equalize as equalizeFromUtil,
@@ -4066,6 +4067,38 @@ describe("Path simplification", () => {
         expect(maxDeviation(path, simplified)).to.be.at.most(tolerance);
       }
     }
+  });
+
+  test("Can sample the straight segments only when the fitting needs them", () => {
+    const path = SVGPathCommander.normalizePath("M0 0L100 0L100 100L0 100Z");
+
+    expect(samplePath(path, 25)).to.deep.equal([
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+      { x: 100, y: 100 },
+      { x: 0, y: 100 },
+      { x: 0, y: 0 },
+    ]);
+
+    expect(samplePath(path, 25, true)).to.deep.equal([
+      { x: 0, y: 0 },
+      { x: 25, y: 0 },
+      { x: 50, y: 0 },
+      { x: 75, y: 0 },
+      { x: 100, y: 0 },
+      { x: 100, y: 25 },
+      { x: 100, y: 50 },
+      { x: 100, y: 75 },
+      { x: 100, y: 100 },
+      { x: 75, y: 100 },
+      { x: 50, y: 100 },
+      { x: 25, y: 100 },
+      { x: 0, y: 100 },
+      { x: 0, y: 75 },
+      { x: 0, y: 50 },
+      { x: 0, y: 25 },
+      { x: 0, y: 0 },
+    ]);
   });
 
   test("Can keep an already minimal arc and its geometry", () => {
