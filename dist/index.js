@@ -5389,32 +5389,39 @@ const sampleCount = (length, step) => Math.max(2, Math.ceil(length / step));
 * path itself, so the distance between the path and the result is measured
 * against the path and not against an approximation of it.
 *
-* A straight segment needs no sample of its own, the chord of a straight
-* segment is the segment: the same goes for the close segment, the
-* deviation of a chord from a straight line is at its ends and the ends are
-* the samples of the segments around it.
+* A straight segment needs no sample of its own when the result is made of
+* chords: the deviation of a chord from a straight line is at its ends and
+* the ends are the samples of the segments around it. A fitted curve can
+* bulge between the ends of a line, so the lines have to be sampled as well
+* when the samples are fitted with curves. The same goes for the close segment.
 *
 * @param path - the normalized path to sample
 * @param step - the maximum distance between two samples
+* @param sampleLines - sample the straight segments between their ends as well
 * @returns the samples of the path, in path order
 */
-const samplePath = (path, step) => {
+const samplePath = (path, step, sampleLines = false) => {
 	const { measures } = buildPathLengthTable(path);
 	const samples = [];
 	for (const measure of measures) {
 		const { geometry: segment, startX, startY, endX, endY, length } = measure;
 		const command = segment[0];
-		if (command === "Z") {
+		const pushLine = () => {
+			const count = sampleLines ? Math.ceil(length / step) : 1;
+			for (let i = 1; i < count; i += 1) samples.push({
+				x: startX + (endX - startX) * i / count,
+				y: startY + (endY - startY) * i / count
+			});
 			samples.push({
 				x: endX,
 				y: endY
 			});
-			continue;
-		}
-		if (command === "M" || command === "L") samples.push({
+		};
+		if (command === "M") samples.push({
 			x: endX,
 			y: endY
 		});
+		else if (command === "L" || command === "Z") pushLine();
 		else if (command === "C") {
 			const count = sampleCount(length, step);
 			const coords = [
@@ -5452,10 +5459,7 @@ const samplePath = (path, step) => {
 			const ry = segment[2];
 			const angle = segment[3];
 			if (rx === 0 || ry === 0) {
-				samples.push({
-					x: endX,
-					y: endY
-				});
+				pushLine();
 				continue;
 			}
 			const { center, rx: radiusX, ry: radiusY, startAngle, endAngle } = getArcProps(startX, startY, rx, ry, angle, segment[4], segment[5], endX, endY);
@@ -5740,7 +5744,7 @@ const simplifyPath = (pathInput, options) => {
 		const straight = subPath.slice(1).every((segment) => segment[0] === "L" || segment[0] === "Z" || segment[0] === "A" && (segment[1] === 0 || segment[2] === 0));
 		const { totalLength } = buildPathLengthTable(subPath);
 		const step = Math.max(tolerance / SAMPLE_SHARE, totalLength / MAX_SAMPLES);
-		const samples = samplePath(subPath, step);
+		const samples = samplePath(subPath, step, !straight);
 		const start = samples[0];
 		if (straight) {
 			const kept = douglasPeucker(samples, tolerance * ACCEPTANCE);
