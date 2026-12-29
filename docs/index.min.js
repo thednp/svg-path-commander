@@ -6781,6 +6781,8 @@ const isPointInsideBBox = (bbox, [x, y]) => {
 	return x >= minX && x <= maxX && y >= minY && y <= maxY;
 };
 // src/intersect/boundingBoxIntersect.ts
+const hasEndpointInRange = (p1, p2, min, max) => p1 >= min && p1 <= max || p2 >= min && p2 <= max;
+const hasInteriorStart = (a1, a2, b1, b2) => a1 < b2 && a1 > b1 || b1 < a2 && b1 > a1;
 /**
 * Checks if two bounding boxes intersect.
 *
@@ -6791,7 +6793,7 @@ const isPointInsideBBox = (bbox, [x, y]) => {
 const boundingBoxIntersect = (a, b) => {
 	const [ax1, ay1, ax2, ay2] = a;
 	const [bx1, by1, bx2, by2] = b;
-	return isPointInsideBBox(b, [ax1, ay1]) || isPointInsideBBox(b, [ax2, ay1]) || isPointInsideBBox(b, [ax1, ay2]) || isPointInsideBBox(b, [ax2, ay2]) || isPointInsideBBox(a, [bx1, by1]) || isPointInsideBBox(a, [bx2, by1]) || isPointInsideBBox(a, [bx1, by2]) || isPointInsideBBox(a, [bx2, by2]) || (ax1 < bx2 && ax1 > bx1 || bx1 < ax2 && bx1 > ax1) && (ay1 < by2 && ay1 > by1 || by1 < ay2 && by1 > ay1);
+	return hasEndpointInRange(ax1, ax2, bx1, bx2) && hasEndpointInRange(ay1, ay2, by1, by2) || hasEndpointInRange(bx1, bx2, ax1, ax2) && hasEndpointInRange(by1, by2, ay1, ay2) || hasInteriorStart(ax1, ax2, bx1, bx2) && hasInteriorStart(ay1, ay2, by1, by2);
 };
 // src/morph/createPlaceholder.ts
 /**
