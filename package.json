@@ -1,6 +1,6 @@
 {
   "name": "svg-path-commander",
-  "version": "2.4.4",
+  "version": "2.4.5",
   "description": "🛹 Modern TypeScript tools for SVG",
   "keywords": [
     "absolute",
@@ -65,7 +65,7 @@
     "bench": "node scripts/bench.js"
   },
   "dependencies": {
-    "@thednp/dommatrix": "^3.1.7"
+    "@thednp/dommatrix": "^3.1.8"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

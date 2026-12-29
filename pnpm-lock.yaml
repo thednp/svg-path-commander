@@ -25,8 +25,8 @@ importers:
   .:
     dependencies:
       '@thednp/dommatrix':
-        specifier: ^3.1.7
-        version: 3.1.7
+        specifier: ^3.1.8
+        version: 3.1.8
     devDependencies:
       '@types/node':
         specifier: ^26.6.12
@@ -478,8 +478,8 @@ packages:
     peerDependencies:
       '@testing-library/dom': '>=7.21.4'
 
-  '@thednp/dommatrix@3.1.7':
-    resolution: {integrity: sha512-T9Q9+y6p546o5k6vUG+XgSjhKqlm3wPd9OxtS+HhvorJTes0Gev7Bm3jduE/TxoMJGtpXo7o7j7FVUW2MF+v6g==}
+  '@thednp/dommatrix@3.1.8':
+    resolution: {integrity: sha512-i1vSMvsE8Fa5RJioOC9y7me77PQ+EML0ETmNP9cYETMvC0THCIl4c20oHdM+JAwxRaNL6Zauhh78THTc0FchAQ==}
 
   '@tsrs/darwin-arm64@7.1.0':
     resolution: {integrity: sha512-n+Wyajwi6dKXjlyUS7Qh3LVUbJTgUEi1y6C+/s0hMt+zzq/E5F0gtqC8WhUHbxhJeYFR7XFD3TzZVO/hC6n3Qg==}
@@ -1515,7 +1515,7 @@ snapshots:
     dependencies:
       '@testing-library/dom': 10.4.2
 
-  '@thednp/dommatrix@3.1.7': {}
+  '@thednp/dommatrix@3.1.8': {}
 
   '@tsrs/darwin-arm64@7.1.0':
     optional: true
