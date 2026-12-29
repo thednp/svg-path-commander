@@ -1,6 +1,10 @@
 import type { BBoxMaxima } from "../types.ts";
 
-import { isPointInsideBBox } from "./isPointInsideBBox.ts";
+const hasEndpointInRange = (p1: number, p2: number, min: number, max: number): boolean =>
+  (p1 >= min && p1 <= max) || (p2 >= min && p2 <= max);
+
+const hasInteriorStart = (a1: number, a2: number, b1: number, b2: number): boolean =>
+  (a1 < b2 && a1 > b1) || (b1 < a2 && b1 > a1);
 
 /**
  * Checks if two bounding boxes intersect.
@@ -12,18 +16,9 @@ import { isPointInsideBBox } from "./isPointInsideBBox.ts";
 export const boundingBoxIntersect = (a: BBoxMaxima, b: BBoxMaxima): boolean => {
   const [ax1, ay1, ax2, ay2] = a;
   const [bx1, by1, bx2, by2] = b;
-  // return ax1 <= bx2 && ax2 >= bx1 && ay1 <= by2 && ay2 >= by1;
   return (
-    isPointInsideBBox(b, [ax1, ay1]) ||
-    isPointInsideBBox(b, [ax2, ay1]) ||
-    isPointInsideBBox(b, [ax1, ay2]) ||
-    isPointInsideBBox(b, [ax2, ay2]) ||
-    isPointInsideBBox(a, [bx1, by1]) ||
-    isPointInsideBBox(a, [bx2, by1]) ||
-    isPointInsideBBox(a, [bx1, by2]) ||
-    isPointInsideBBox(a, [bx2, by2]) ||
-    // edge overlap without corner inside
-    (((ax1 < bx2 && ax1 > bx1) || (bx1 < ax2 && bx1 > ax1)) &&
-      ((ay1 < by2 && ay1 > by1) || (by1 < ay2 && by1 > ay1)))
+    (hasEndpointInRange(ax1, ax2, bx1, bx2) && hasEndpointInRange(ay1, ay2, by1, by2)) ||
+    (hasEndpointInRange(bx1, bx2, ax1, ax2) && hasEndpointInRange(by1, by2, ay1, ay2)) ||
+    (hasInteriorStart(ax1, ax2, bx1, bx2) && hasInteriorStart(ay1, ay2, by1, by2))
   );
 };
