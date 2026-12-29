@@ -1,5 +1,25 @@
 # Changelog
 
+## [unreleased]
+
+### Fixed
+
+- `pathToCurve()` and `transformPath()` give an `S` that follows an `A` the control point the spec defines — the shorthand reflects the previous control point only after `C`, `S`, `Q` or `T`, but an arc is converted to one or more cubic Béziers first, so the converted arc looked like a `C` and the `S` reflected the control point of the converted arc, bending the shape. The first control point of the `S` is the current point now — in the curve conversion, in the 2D transform and in the 3D projection alike, across every cubic a long arc is split into — so a transform keeps the shape of the source:
+  ```js
+  SVGPathCommander.pathToCurve("M0 0A10 10 0 0 1 20 0S40 30 50 0");
+  // the S becomes ["C", 20, 0, 40, 30, 50, 0] — the current point (20, 0)
+  // is the first control point, not a reflection
+  ```
+- `simplifyPath()` keeps the straight sides of a path with curves within the tolerance — the straight segments and the close segment were sampled only at their ends, so a cubic fitted over a flat side could depart from it by more than the tolerance (the flat sides of a rounded rectangle, including a side closed by the `Z` segment). The lines are sampled along their length when the samples are fitted with curves; a path of straight lines only keeps the ends-only sampling, so its simplification is unchanged.
+
+### Performance
+
+- `boundingBoxIntersect()` allocates nothing per call — the test probed the eight corners of the two boxes with a point tuple built for every probe; the ranges are compared directly now, with the same answer.
+
+### Changed
+
+- The npm package is built with Vite+ 1.12.0, the vendored SvgPath benchmark harness was updated and the benchmark tables were refreshed with the measurements of 2026-12-27.
+
 ## [2.4.4] - 2026-12-20
 
 ### Fixed
