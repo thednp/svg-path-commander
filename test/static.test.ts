@@ -3622,6 +3622,24 @@ describe("Parser and input edge cases", () => {
     expect(getPolyPath({ type: "polyline", points: "0,0 abc,10" })).to.deep.equal([["M", 0, 0]]);
   });
 
+  test(`Can do shapeToPathArray for an ellipse with a single radius`, () => {
+    const { shapeToPathArray } = SVGPathCommander;
+    const expected = [
+      ["M", 5, 10],
+      ["a", 5, 5, 0, 1, 0, 10, 0],
+      ["a", 5, 5, 0, 1, 0, -10, 0],
+    ];
+    const ellipse = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+    ellipse.setAttribute("cx", "10");
+    ellipse.setAttribute("cy", "10");
+    ellipse.setAttribute("ry", "5");
+
+    expect(shapeToPathArray(ellipse)).to.deep.equal(expected);
+    ellipse.removeAttribute("ry");
+    ellipse.setAttribute("rx", "5");
+    expect(shapeToPathArray(ellipse)).to.deep.equal(expected);
+  });
+
   test("Can clamp an infinite distance to the last segment", () => {
     expect(getSegmentAtLength("M0 0L10 10L20 20", Infinity)).to.deep.equal(["L", 20, 20]);
     expect(getSegmentAtLength("M0 0L10 10L20 20", 1e9)).to.deep.equal(["L", 20, 20]);
