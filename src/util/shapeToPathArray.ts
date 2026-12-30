@@ -107,8 +107,9 @@ export const getCirclePath = (attr: CircleAttr): PathArray => {
  */
 export const getEllipsePath = (attr: EllipseAttr): PathArray => {
   let { cx, cy } = attr;
-  let rx = attr.rx || 0;
-  let ry = attr.ry || rx;
+  // a missing radius takes the value of the other one
+  let rx = attr.rx ?? attr.ry ?? 0;
+  let ry = attr.ry ?? rx;
   [cx, cy, rx, ry] = [cx, cy, rx, ry].map((a) => +a);
 
   return [
