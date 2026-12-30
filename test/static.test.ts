@@ -3620,6 +3620,15 @@ describe("Parser and input edge cases", () => {
     ]);
     // an invalid point is dropped too
     expect(getPolyPath({ type: "polyline", points: "0,0 abc,10" })).to.deep.equal([["M", 0, 0]]);
+    // the numbers can be separated by more than one character
+    ["0, 0 100, 0 100, 50", "0 0  100 0  100 50", "0,0\n  100,0\n  100,50\n"].forEach((points) => {
+      expect(getPolyPath({ type: "polygon", points })).to.deep.equal([
+        ["M", 0, 0],
+        ["L", 100, 0],
+        ["L", 100, 50],
+        ["z"],
+      ]);
+    });
   });
 
   test("Can clamp an infinite distance to the last segment", () => {

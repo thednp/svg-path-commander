@@ -51,7 +51,7 @@ export const getPolyPath = (attr: PolyAttr): PathArray => {
   const pathArray = [] as PathSegment[];
   const points = (attr.points || "")
     .trim()
-    .split(/[\s|,]/)
+    .split(/[\s|,]+/)
     .map((a) => +a);
 
   let index = 0;
