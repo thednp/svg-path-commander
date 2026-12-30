@@ -365,8 +365,8 @@ const minmaxQ = ([v1, cp, v2]) => {
 	const min = Math.min(v1, v2);
 	const max = Math.max(v1, v2);
 	if (cp >= v1 ? v2 >= cp : v2 <= cp) return [min, max];
-	const E = (v1 * v2 - cp * cp) / (v1 - 2 * cp + v2);
-	return E < min ? [E, max] : [min, E];
+	const E = v1 - (v1 - cp) ** 2 / (v1 - 2 * cp + v2);
+	return [Math.min(min, E), Math.max(max, E)];
 };
 /**
 * Returns the most extreme points in a Cubic Bezier segment.
@@ -3210,7 +3210,8 @@ const getCubicSegArea = (x1, y1, c1x, c1y, c2x, c2y, x2, y2) => {
 	return 3 * ((y2 - y1) * (c1x + c2x) - (x2 - x1) * (c1y + c2y) + c1y * (x1 - c2x) - c1x * (y1 - c2y) + y2 * (c2x + x1 / 3) - x2 * (c2y + y1 / 3)) / 20;
 };
 /**
-* Returns the signed area of a shape.
+* Returns the signed area of a shape. An open sub-path is closed with a
+* straight line, the way the browser fills it.
 *
 * @author Jürg Lehni & Jonathan Puckey
 *
@@ -3239,18 +3240,24 @@ const getPathArea = (path) => getCurveArea(pathToCurve(path));
 const getCurveArea = (path) => {
 	let x = 0;
 	let y = 0;
+	let mx = 0;
+	let my = 0;
 	let len = 0;
+	const getClosingArea = () => getCubicSegArea(x, y, x, y, mx, my, mx, my);
 	return path.map((seg) => {
 		switch (seg[0]) {
 			case "M":
+				len = getClosingArea();
 				[, x, y] = seg;
-				return 0;
+				mx = x;
+				my = y;
+				return len;
 			default:
 				len = getCubicSegArea(x, y, seg[1], seg[2], seg[3], seg[4], seg[5], seg[6]);
 				[x, y] = seg.slice(-2);
 				return len;
 		}
-	}).reduce((a, b) => a + b, 0);
+	}).reduce((a, b) => a + b, 0) + getClosingArea();
 };
 // src/util/getDrawDirection.ts
 /**
@@ -3796,7 +3803,7 @@ const getLinePath = (attr) => {
 */
 const getPolyPath = (attr) => {
 	const pathArray = [];
-	const points = (attr.points || "").trim().split(/[\s|,]/).map((a) => +a);
+	const points = (attr.points || "").trim().split(/[\s|,]+/).map((a) => +a);
 	let index = 0;
 	while (index + 1 < points.length) {
 		const x = points[index];
@@ -3871,8 +3878,8 @@ const getCirclePath = (attr) => {
 */
 const getEllipsePath = (attr) => {
 	let { cx, cy } = attr;
-	let rx = attr.rx || 0;
-	let ry = attr.ry || rx;
+	let rx = attr.rx ?? attr.ry ?? 0;
+	let ry = attr.ry ?? rx;
 	[cx, cy, rx, ry] = [
 		cx,
 		cy,
@@ -6657,6 +6664,20 @@ const getPathEnds = (path) => {
 */
 const getDistance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 /**
+* Rotates the points of a path onto the points of the reference path. An open
+* path stays as it is, since the rotation would drop its first point.
+*
+* @param path - the path to align, a single sub-path
+* @param reference - the path to align with
+* @returns the aligned path
+*/
+const alignPath = (path, reference) => {
+	const rotated = getRotatedPath(path, reference);
+	if (!path.length) return rotated;
+	const { start, end } = getPathEnds(path);
+	return getDistance(start, end) > .001 ? path : rotated;
+};
+/**
 * Returns the number of points the arc length strategy uses.
 *
 * The number of points of the result is the number of the segments of the
@@ -6717,7 +6738,7 @@ const equalizeSegments = (path1, path2, initialCfg = {}) => {
 		const count = getArcLengthCount(table1, table2, initialTarget);
 		let equalP1 = resampleFromTable(table1, count, resampleMode);
 		let equalP2 = resampleFromTable(table2, count, resampleMode);
-		if (align !== false) equalP2 = getRotatedPath(equalP2, equalP1);
+		if (align !== false) equalP2 = alignPath(equalP2, equalP1);
 		if (typeof roundValues === "number" && roundValues !== 4) {
 			equalP1 = roundPath(equalP1, roundValues);
 			equalP2 = roundPath(equalP2, roundValues);
@@ -6757,7 +6778,7 @@ const equalizeSegments = (path1, path2, initialCfg = {}) => {
 		equalP1 = splitCurvePathToCount(p1, target);
 		equalP2 = splitCurvePathToCount(p2, target);
 	}
-	if (align !== false) equalP2 = getRotatedPath(equalP2, equalP1);
+	if (align !== false) equalP2 = alignPath(equalP2, equalP1);
 	if (typeof roundValues === "number" && roundValues !== 4) {
 		equalP1 = roundPath(equalP1, roundValues);
 		equalP2 = roundPath(equalP2, roundValues);
@@ -7276,7 +7297,9 @@ const pathsIntersection = (pathInput1, pathInput2, justCount = true) => {
 					y2 = seg2[2];
 					x2m = x2;
 					y2m = y2;
-				} else if (seg2[0] == "C") {
+					continue;
+				}
+				if (seg2[0] == "C") {
 					bez2 = [
 						x2,
 						y2,

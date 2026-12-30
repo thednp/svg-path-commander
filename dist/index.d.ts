@@ -839,7 +839,8 @@ declare const getClosestPoint: (pathInput: string | PathArray, point: {
  */
 declare const getDrawDirection: (path: string | PathArray) => boolean;
 /**
- * Returns the signed area of a shape.
+ * Returns the signed area of a shape. An open sub-path is closed with a
+ * straight line, the way the browser fills it.
  *
  * @author Jürg Lehni & Jonathan Puckey
  *
