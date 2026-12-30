@@ -1125,6 +1125,20 @@ describe("SVGPathCommander Static Methods", () => {
     expect(isCurveArray(parsePathString(simpleShapes.normalized[1]))).to.be.true;
   });
 
+  test(`Can do getPathBBox for a cubic made from a quadratic`, () => {
+    const { getPathBBox, pathToCurve } = SVGPathCommander;
+    // the control point is aligned with the start point
+    const paths = ["M28.8 -12.7Q28.8 49.3 45.2 -23.3", "M-4.7 17T64 45", "M64 45Q-4.7 45 -4.7 17"];
+    paths.forEach((path) => {
+      const expected = getPathBBox(path);
+      const bbox = getPathBBox(pathToCurve(path));
+      (["x", "y", "x2", "y2"] as const).forEach((key) => {
+        expect(bbox[key]).to.be.closeTo(expected[key], 1e-6);
+      });
+    });
+    expect(getPathBBox(pathToCurve(paths[1])).x2).to.be.closeTo(64, 1e-6);
+  });
+
   describe(`Can do paths intersection`, () => {
     const { pathsIntersection } = SVGPathCommander;
 

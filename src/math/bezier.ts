@@ -323,8 +323,9 @@ const minmaxQ = ([v1, cp, v2]: [number, number, number]): PointTuple => {
   }
 
   // check if the extremum E is min or max
-  const E = (v1 * v2 - cp * cp) / (v1 - 2 * cp + v2);
-  return (E < min ? [E, max] : [min, E]) as PointTuple;
+  const E = v1 - (v1 - cp) ** 2 / (v1 - 2 * cp + v2);
+  // the extremum can be an end of the curve, give or take a rounding error
+  return [Math.min(min, E), Math.max(max, E)] as PointTuple;
 };
 
 /**
