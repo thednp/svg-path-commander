@@ -770,8 +770,8 @@ describe("SVGPathCommander Static Methods", () => {
 
   test(`Can do getDrawDirection`, () => {
     const { getDrawDirection } = SVGPathCommander;
-    expect(getDrawDirection(simpleShapes.reversed[1])).to.be.true;
-    expect(getDrawDirection(simpleShapes.initial[1])).to.be.false;
+    expect(getDrawDirection(simpleShapes.reversed[0])).to.be.true;
+    expect(getDrawDirection(simpleShapes.initial[0])).to.be.false;
   });
 
   describe("Point in path", () => {
@@ -2647,6 +2647,19 @@ describe("Static method consistency", () => {
     const matrix = getSVGMatrix({ translate: [5, 7], origin: [0, 0, 0] });
     expect(projection2d(matrix, [0, 0], [0, 0, 0])).to.deep.equal([5, 7]);
     expect(getSVGMatrix({ scale: 2, origin: [0, 0, 0] }).m11).to.equal(2);
+  });
+
+  test("Can get the area of open paths", () => {
+    const { getDrawDirection } = SVGPathCommander;
+    expect(getPathArea("M10 10h10v10h-10")).to.be.closeTo(100, 1e-9);
+    expect(getPathArea("M10 10h10v10h-10")).to.be.closeTo(getPathArea("M10 10h10v10h-10z"), 1e-9);
+    // every open sub-path is closed on its own
+    expect(getPathArea("M10 10h10v10h-10M40 40h10v10h-10")).to.be.closeTo(200, 1e-9);
+    // a straight line has no area
+    expect(getPathArea("M1 57H3")).to.be.closeTo(0, 1e-9);
+    // the draw direction doesn't depend on the position of the path
+    expect(getDrawDirection("M0 0h10v10")).to.be.true;
+    expect(getDrawDirection("M0 100h10v10")).to.be.true;
   });
 
   test("Can measure geometry consistently", () => {
