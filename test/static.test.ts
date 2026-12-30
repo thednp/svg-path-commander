@@ -1233,6 +1233,21 @@ describe("SVGPathCommander Static Methods", () => {
       expect(eq2[0][0]).to.equal("M");
     });
 
+    test(`Can keep the points of an open path`, () => {
+      const { equalize } = SVGPathCommander;
+      const from = "M0 0L10 0L20 5";
+      const to = "M100 0L0 0L50 -50";
+
+      expect(equalize(from, to)[1]).to.deep.equal([
+        ["M", 100, 0],
+        ["L", 0, 0],
+        ["L", 50, -50],
+      ]);
+      const [, curve] = equalize(from, to, { strategy: "arcLength", mode: "curve", points: 5 });
+      expect(curve[0]).to.deep.equal(["M", 100, 0]);
+      expect(curve[curve.length - 1].slice(-2)).to.deep.equal([50, -50]);
+    });
+
     test(`Can do equalizeSegments getRotatedPath throw error`, () => {
       const p1 = parsePathString(equalizeFixtures.simple.triangle);
       const p2 = parsePathString(equalizeFixtures.simple.square);

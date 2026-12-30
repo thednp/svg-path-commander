@@ -77,6 +77,21 @@ export const getPathEnds = (path: PathArray): { start: Point; end: Point } => {
 export const getDistance = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
 
 /**
+ * Rotates the points of a path onto the points of the reference path. An open
+ * path stays as it is, since the rotation would drop its first point.
+ *
+ * @param path - the path to align, a single sub-path
+ * @param reference - the path to align with
+ * @returns the aligned path
+ */
+const alignPath = (path: MorphPathArray, reference: MorphPathArray): MorphPathArray => {
+  const rotated = getRotatedPath(path, reference);
+  if (!path.length) return rotated;
+  const { start, end } = getPathEnds(path);
+  return getDistance(start, end) > 1e-3 ? path : rotated;
+};
+
+/**
  * Returns the number of points the arc length strategy uses.
  *
  * The number of points of the result is the number of the segments of the
@@ -170,7 +185,7 @@ export const equalizeSegments = (
     let equalP2 = resampleFromTable(table2, count, resampleMode);
 
     // Point alignment
-    if (align !== false) equalP2 = getRotatedPath(equalP2, equalP1);
+    if (align !== false) equalP2 = alignPath(equalP2, equalP1);
 
     if (typeof roundValues === "number" && roundValues !== 4) {
       equalP1 = roundPath(equalP1, roundValues);
@@ -230,7 +245,7 @@ export const equalizeSegments = (
   }
 
   // Point alignment
-  if (align !== false) equalP2 = getRotatedPath(equalP2, equalP1);
+  if (align !== false) equalP2 = alignPath(equalP2, equalP1);
 
   if (typeof roundValues === "number" && roundValues !== 4) {
     equalP1 = roundPath(equalP1, roundValues);
