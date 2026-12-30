@@ -39,7 +39,8 @@ const getCubicSegArea = (
 };
 
 /**
- * Returns the signed area of a shape.
+ * Returns the signed area of a shape. An open sub-path is closed with a
+ * straight line, the way the browser fills it.
  *
  * @author Jürg Lehni & Jonathan Puckey
  *
@@ -70,14 +71,22 @@ export const getPathArea = <T extends PathArray | string>(path: T): number =>
 export const getCurveArea = (path: CurveArray): number => {
   let x = 0;
   let y = 0;
+  let mx = 0;
+  let my = 0;
   let len = 0;
 
-  return path
+  // the line back to the start of a sub-path, zero when it's already closed
+  const getClosingArea = () => getCubicSegArea(x, y, x, y, mx, my, mx, my);
+
+  const area = path
     .map((seg) => {
       switch (seg[0]) {
         case "M":
+          len = getClosingArea();
           [, x, y] = seg;
-          return 0;
+          mx = x;
+          my = y;
+          return len;
         default:
           len = getCubicSegArea(x, y, seg[1], seg[2], seg[3], seg[4], seg[5], seg[6]);
           [x, y] = seg.slice(-2) as PointTuple;
@@ -85,4 +94,6 @@ export const getCurveArea = (path: CurveArray): number => {
       }
     })
     .reduce((a, b) => a + b, 0);
+
+  return area + getClosingArea();
 };
