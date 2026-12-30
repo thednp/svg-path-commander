@@ -1203,6 +1203,20 @@ describe("SVGPathCommander Static Methods", () => {
       expect(count).to.be.greaterThan(0);
     });
 
+    test(`Can count every intersection once, in any order of the paths`, () => {
+      const line = "M-10 25H110";
+      const rect = "M0 0H100V50H0Z";
+      const rects = "M0 0H100V50H0ZM200 0H300V50H200Z";
+
+      expect(pathsIntersection(line, rect, true)).to.equal(2);
+      expect(pathsIntersection(rect, line, true)).to.equal(2);
+      expect(pathsIntersection(rect, line, false)).to.have.length(2);
+      expect(pathsIntersection("M-10 25H310", rects, true)).to.equal(4);
+      expect(pathsIntersection(rects, "M-10 25H310", true)).to.equal(4);
+      // two lines on top of each other have no single intersection point
+      expect(pathsIntersection("M0 0H100", "M50 0H150", true)).to.equal(0);
+    });
+
     test(`Can do pathsIntersection with PathArray input`, () => {
       const { parsePathString } = SVGPathCommander;
       const p1 = parsePathString("M0 0L100 0L100 100L0 100Z");

@@ -60,13 +60,16 @@ export const pathsIntersection = <T extends string | PathArray>(
       }
       for (let j = 0; j < pathLen2; j++) {
         const seg2 = path2[j];
-        // istanbul ignore else
         if (seg2[0] == "M") {
           x2 = seg2[1];
           y2 = seg2[2];
           x2m = x2;
           y2m = y2;
-        } else if (seg2[0] == "C") {
+          // a moveto draws nothing, there is no curve to compare
+          continue;
+        }
+        /* istanbul ignore else */
+        if (seg2[0] == "C") {
           bez2 = [x2, y2, seg2[1], seg2[2], seg2[3], seg2[4], seg2[5], seg2[6]];
           x2 = bez2[6];
           y2 = bez2[7];
