@@ -6,6 +6,7 @@ import { equalizePaths } from "./equalizePaths.ts";
 import { equalizeSegments } from "./equalizeSegments.ts";
 import { error } from "../util/error.ts";
 
+/** The default options of the equalization. */
 const equalizeDefaults: EqualizeOptions = {
   points: "auto",
   strategy: "segment",

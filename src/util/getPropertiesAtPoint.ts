@@ -26,6 +26,7 @@ const distanceEpsilon = 1e-7;
  * of its distance for a path-relative length precision.
  */
 const precisionShare = 1e-9;
+/** The absolute floor of the refinement precision, in length units. */
 const maxPrecisionFloor = 1e-6;
 
 /**

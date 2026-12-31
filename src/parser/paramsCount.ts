@@ -1,5 +1,4 @@
-/** Segment params length */
-
+/** The number of parameters of every command, keyed by the command character. */
 export const paramsCounts = {
   a: 7,
   c: 6,

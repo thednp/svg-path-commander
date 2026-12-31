@@ -96,16 +96,16 @@ export default defineConfig({
   },
   pack: [
     {
-      // UMD
+      // iife
       ...config,
       entry: "src/browser.ts",
-      format: "umd",
+      format: "iife",
       plugins: [stripCoverageDirectives],
       clean: true,
       minify: true,
       target: "esnext",
       platform: "browser",
-      banner: miniBanner.replace("$package", "UMD"),
+      banner: miniBanner.replace("$package", "IIFE"),
       deps: {
         alwaysBundle: ["@thednp/dommatrix"],
         onlyBundle: false,

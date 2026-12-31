@@ -17,8 +17,8 @@ import { error } from "../util/error.ts";
  * The rotation starts at the end of the segment at `idx` and continues with the
  * following segments, wrapping around the end of the path.
  *
- * @param a PathArray (M + L/C + optional Z) — must be single subpath, normalized
- * @param idx the index of the segment the rotation starts at
+ * @param a - PathArray (M + L/C + optional Z) — must be single subpath, normalized
+ * @param idx - the index of the segment the rotation starts at
  * @returns PathArray — the rotation of the path
  */
 export function getRotation<T extends MorphPathArray>(a: T, idx: number): T {
@@ -47,7 +47,7 @@ export function getRotation<T extends MorphPathArray>(a: T, idx: number): T {
  * Returns all possible rotations of a path (line or curve) by shifting the start point.
  * Each rotation is a new PathArray starting at a different original segment.
  *
- * @param path PathArray (M + L/C + optional Z) — must be single subpath, normalized
+ * @param a - PathArray (M + L/C + optional Z) — must be single subpath, normalized
  * @returns PathArray[] — array of all possible rotations
  */
 export function getRotations<T extends MorphPathArray>(a: T): T[] {
@@ -60,6 +60,15 @@ export function getRotations<T extends MorphPathArray>(a: T): T[] {
   return result;
 }
 
+/**
+ * Returns the squared distance between two segments, computed from every
+ * corresponding coordinate — the end points of the commands and the
+ * control points of the curves alike.
+ *
+ * @param a - the first segment
+ * @param b - the second segment
+ * @returns the sum of the squared differences of the coordinates
+ */
 const getSegmentDistanceSquared = (a: PathSegment, b: PathSegment): number => {
   let distance = 0;
   for (let i = 1; i < a.length; i += 1) {
@@ -69,6 +78,16 @@ const getSegmentDistanceSquared = (a: PathSegment, b: PathSegment): number => {
   return distance;
 };
 
+/**
+ * Returns the squared distance between the start points of two rotations —
+ * the last two coordinates of a segment are the point the rotation at that
+ * segment starts at, and the last two coordinates of a moveto are the start
+ * of the path, so this is the first term of the distance sum of a rotation.
+ *
+ * @param a - the first segment
+ * @param b - the second segment
+ * @returns the squared distance between the start points
+ */
 const getStartDistanceSquared = (a: PathSegment, b: PathSegment): number => {
   const dx = Number(a[a.length - 2]) - Number(b[b.length - 2]);
   const dy = Number(a[a.length - 1]) - Number(b[b.length - 1]);
@@ -144,8 +163,9 @@ const getBestRotationIndex = <T extends MorphPathArray>(pathA: T, pathB: T): num
  *
  * Works with both polygon (L) and curve (C) arrays.
  *
- * @param pathA PathArray to rotate (will be modified in rotation options)
- * @param pathB PathArray reference (fixed)
+ * @param pathA - the path to rotate
+ * @param pathB - the reference path
+ * @param computedRotations - the rotations to pick from, computed ahead of time
  * @returns PathArray — best rotation of pathA
  */
 export function getRotatedPath<T extends MorphPathArray>(

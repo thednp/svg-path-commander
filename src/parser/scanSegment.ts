@@ -19,7 +19,7 @@ import type { PathSegment } from "../types.ts";
  *
  * @param path - The PathParser instance
  */
-export const scanSegment = (path: PathParser) => {
+export const scanSegment = (path: PathParser): void => {
   const { max, pathValue, index, segments } = path;
   const cmdCode = pathValue.charCodeAt(index);
   const reqParams = paramsCountsByCode[cmdCode];

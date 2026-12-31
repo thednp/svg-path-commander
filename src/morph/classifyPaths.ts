@@ -1,13 +1,10 @@
 import type { NormalArray, PathFeature } from "../types.ts";
 import { getPathBBox } from "../util/getPathBBox.ts";
 import { getPathArea } from "../util/getPathArea.ts";
+import { hasShape } from "../util/hasShape.ts";
 import { isPolygonArray } from "../util/isPolygonArray.ts";
 import { isPolylineArray } from "../util/isPolylineArray.ts";
 import { isPointInsideBBox } from "../intersect/isPointInsideBBox.ts";
-
-/** Tells if a path has more than a moveto, a `Z` after it doesn't draw a shape. */
-const hasShape = (path: NormalArray): boolean =>
-  path.some(([command]) => command !== "M" && command !== "Z");
 
 /**
  * Classifies paths into outer (containing) and inner (hole) paths.

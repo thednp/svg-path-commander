@@ -488,8 +488,8 @@ declare const angleBetween: (v0: Point, v1: Point) => number;
  * @param angle the ellipse rotation in degrees
  * @param LAF the large arc flag
  * @param SF the sweep flag
- * @param x2 the ending point X
- * @param y2 the ending point Y
+ * @param x the ending point X
+ * @param y the ending point Y
  * @returns properties specific to Arc segments
  */
 declare const getArcProps: (x1: number, y1: number, RX: number, RY: number, angle: number, LAF: number, SF: number, x: number, y: number) => {
@@ -507,12 +507,13 @@ declare const getArcProps: (x1: number, y1: number, RX: number, RY: number, angl
  *
  * @param x1 the starting point X
  * @param y1 the starting point Y
- * @param c1x the first control point X
- * @param c1y the first control point Y
- * @param c2x the second control point X
- * @param c2y the second control point Y
- * @param x2 the ending point X
- * @param y2 the ending point Y
+ * @param RX the radius on X axis
+ * @param RY the radius on Y axis
+ * @param angle the ellipse rotation in degrees
+ * @param LAF the large arc flag
+ * @param SF the sweep flag
+ * @param x the ending point X
+ * @param y the ending point Y
  * @returns the length of the Arc segment
  */
 declare const getArcLength: (x1: number, y1: number, RX: number, RY: number, angle: number, LAF: number, SF: number, x: number, y: number) => number;
@@ -526,8 +527,8 @@ declare const getArcLength: (x1: number, y1: number, RX: number, RY: number, ang
  * @param angle the ellipse rotation in degrees
  * @param LAF the large arc flag
  * @param SF the sweep flag
- * @param x2 the ending point X
- * @param y2 the ending point Y
+ * @param x the ending point X
+ * @param y the ending point Y
  * @param distance the distance along the arc
  * @returns a point along the Arc segment
  */
@@ -548,8 +549,8 @@ declare const getPointAtArcLength: (x1: number, y1: number, RX: number, RY: numb
  * @param angle the ellipse rotation in degrees
  * @param LAF the large arc flag
  * @param SF the sweep flag
- * @param x2 the ending point X
- * @param y2 the ending point Y
+ * @param x the ending point X
+ * @param y the ending point Y
  * @returns the extrema of the Arc segment
  */
 declare const getArcBBox: (x1: number, y1: number, RX: number, RY: number, angle: number, LAF: number, SF: number, x: number, y: number) => [number, number, number, number];
@@ -566,13 +567,18 @@ declare const arcTools: {
   getPointAtArcLength: typeof getPointAtArcLength;
 };
 /**
- * @param points
- * @returns
+ * Returns the derivative points of a Bézier, one list for every order.
+ *
+ * @param points - the control points of the Bézier
+ * @returns the derivative points of every order of the Bézier
  */
 declare const deriveBezier: (points: QuadPoints | CubicPoints) => (DerivedQuadPoints | DerivedCubicPoints)[];
 /**
- * @param points
- * @param t
+ * Evaluates a Bézier at a parameter.
+ *
+ * @param points - the control points of the Bézier
+ * @param t - the parameter to evaluate at
+ * @returns the point of the Bézier at the parameter
  */
 declare const computeBezier: (points: DerivedQuadPoints | DerivedCubicPoints, t: number) => DerivedPoint;
 /**
@@ -603,6 +609,7 @@ declare const bezierLengthAtT: (derivativeFn: DeriveCallback, t: number) => numb
 /**
  * Builds the Bezier points array from a curve coordinates array.
  * @param curve cubic / quad bezier segment
+ * @returns the control points of the Bézier
  */
 declare const getBezierPoints: (curve: CubicCoordinates | QuadCoordinates) => CubicPoints | QuadPoints;
 /**
@@ -626,16 +633,21 @@ declare const getTAtBezierLength: (curve: CubicCoordinates | QuadCoordinates, di
 /**
  * Returns the length of CubicBezier / Quad segment.
  * @param curve cubic / quad bezier segment
+ * @returns the length of the segment
  */
 declare const getBezierLength: (curve: CubicCoordinates | QuadCoordinates) => number;
 /**
  * Returns the most extreme points in a Quad Bezier segment.
+ *
  * @param A an array which consist of X/Y values
+ * @returns the minimum and the maximum of the segment
+ * @see https://github.com/kpym/SVGPathy/blob/acd1a50c626b36d81969f6e98e8602e128ba4302/lib/box.js#L89
  */
 declare const minmaxQ: ([v1, cp, v2]: [number, number, number]) => PointTuple;
 /**
  * Returns the most extreme points in a Cubic Bezier segment.
  * @param A an array which consist of X/Y values
+ * @returns the minimum and the maximum of the segment
  * @see https://github.com/kpym/SVGPathy/blob/acd1a50c626b36d81969f6e98e8602e128ba4302/lib/box.js#L127
  */
 declare const minmaxC: ([v1, cp1, cp2, v2]: [number, number, number, number]) => PointTuple;
@@ -988,18 +1000,28 @@ export declare const parsePathString: <T extends PathArray>(pathInput: string | 
 /**
  * The `PathParser` is used by the `parsePathString` static method
  * to generate a `pathArray`.
- *
- * @param pathString - The SVG path string to parse
  */
 export declare class PathParser {
+  /** The path segments parsed so far. */
   segments: PathArray | PathSegment[];
+  /** The path string being parsed. */
   pathValue: string;
+  /** The length of the path string. */
   max: number;
+  /** The index of the character being scanned. */
   index: number;
+  /** The number parameter being scanned. */
   param: number;
+  /** The index the current segment starts at. */
   segmentStart: number;
+  /** The values of the segment being built. */
   data: (string | number)[];
+  /** The error message of the parser, empty while the path is valid. */
   err: string;
+  /**
+   * @constructor
+   * @param pathString - The SVG path string to parse
+   */
   constructor(pathString: string);
 }
 /**
@@ -1049,11 +1071,11 @@ export declare const isPathCommand: (code: number) => code is PathCommandNumber;
 /**
  * Checks if the character is a space.
  *
- * @param ch the character to check
- * @returns check result
+ * @param ch - the character to check
+ * @returns whether the character is a space
  */
 export declare const isSpace: (ch: number) => ch is SpaceNumber;
-/** Segment params length */
+/** The number of parameters of every command, keyed by the command character. */
 export declare const paramsCounts: {
   a: number;
   c: number;
@@ -1321,14 +1343,16 @@ export declare const isPointInStroke: <T extends PathArray>(pathInput: string | 
 export declare const isPointInPath: <T extends PathArray>(pathInput: string | T, point: Point, options?: PointInPathOptions) => boolean;
 /**
  * Checks if a path is a polygon (only M, L, H, V, Z commands).
- * @param pathArray PathArray (pre-normalize if needed)
- * @returns boolean
+ *
+ * @param path - PathArray (pre-normalize if needed)
+ * @returns whether the path is a polygon
  */
 export declare const isPolygonArray: (path: PathArray) => path is PolygonArray;
 /**
  * Checks if a path is a polyline (only M, L, H, V commands).
- * @param pathArray PathArray (pre-normalize if needed)
- * @returns boolean
+ *
+ * @param path - PathArray (pre-normalize if needed)
+ * @returns whether the path is a polyline
  */
 export declare function isPolylineArray(path: PathArray): path is PolylineArray;
 /**
@@ -1356,7 +1380,8 @@ export declare const isValidPath: (pathString: string) => boolean;
 export declare const isMultiPath: <T extends PathArray>(path: string | T) => boolean;
 /**
  * Check if a PathArray is closed, which means its last segment is a Z.
- * @param path
+ *
+ * @param path - the path to check
  * @returns true if the path is closed
  */
 export declare const isClosedPath: <T extends PathArray>(path: T) => boolean;

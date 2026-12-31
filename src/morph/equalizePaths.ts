@@ -15,6 +15,7 @@ import { reversePath } from "../process/reversePath.ts";
 import { classifyPaths } from "./classifyPaths.ts";
 import { getPathArea } from "../util/getPathArea.ts";
 
+/** The default options of the paths equalization. */
 const equalizePathsDefaults: PathsEqualizationOptions = {
   mode: "auto", // "line" | "curve" | "auto"
   strategy: "segment", // "segment" | "arcLength"
@@ -23,6 +24,12 @@ const equalizePathsDefaults: PathsEqualizationOptions = {
   sampleSize: 10,
 };
 
+/**
+ * Returns the biggest outer contour of a set of path features.
+ *
+ * @param outers - the outer contours to pick from
+ * @returns the biggest outer contour, if there is one
+ */
 const getPrimaryOuter = (outers: PathFeature[]): PathFeature | undefined => {
   let primary: PathFeature | undefined;
   for (const outer of outers) {
@@ -31,6 +38,13 @@ const getPrimaryOuter = (outers: PathFeature[]): PathFeature | undefined => {
   return primary;
 };
 
+/**
+ * Returns the draw direction of the primary outer contour of a set of
+ * path features.
+ *
+ * @param outers - the outer contours to read the direction from
+ * @returns the sign of the area of the primary outer contour
+ */
 const getOuterDirection = (outers: PathFeature[]): number => {
   const primary = getPrimaryOuter(outers);
   if (!primary) return 0;

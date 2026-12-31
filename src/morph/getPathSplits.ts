@@ -10,9 +10,9 @@ import { error } from "../util/error.ts";
  * For a triangle path "M0,0 L600,300 L0,600 Z" we have 3 equal lines,
  * we can easily do 4 splits per line and go to town, however, most triangles
  * are not even so we need to take side lengths into account.
- * @param path The target PathArray
- * @param target The total amount of sub-segments
- * @returns an array of numbers reprezenting the sub-segment count for each segment
+ * @param path - The target PathArray
+ * @param target - The total amount of sub-segments
+ * @returns an array of numbers representing the sub-segment count for each segment
  */
 export function getPathSplits<T extends PolylineArray | CurveArray>(
   path: T,

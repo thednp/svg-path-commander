@@ -25,6 +25,7 @@ import { resampleFromTable } from "./resamplePath.ts";
 import { buildPathLengthTable } from "../util/pathLengthTable.ts";
 import type { PathLengthTable } from "../util/pathLengthTable.ts";
 
+/** The default options of the segments equalization. */
 const equalizeSegmentsDefaults: EqualizationOptions = {
   mode: "auto", // "line" | "curve" | "auto"
   strategy: "segment", // "segment" | "arcLength"

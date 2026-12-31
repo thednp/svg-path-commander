@@ -9,7 +9,7 @@ npm install svg-path-commander
 # vp add svg-path-commander
 ```
 
-The package ships two entry points: an ESM bundle with the class (`svg-path-commander`) and a tree-shakeable utility bundle (`svg-path-commander/util`) with every standalone tool, including the morphing and intersection engines. A UMD bundle for the browser is available at `dist/index.min.js` with the global `SVGPathCommander`.
+The package ships two entry points: an ESM bundle with the class (`svg-path-commander`) and a tree-shakeable utility bundle (`svg-path-commander/util`) with every standalone tool, including the morphing and intersection engines. An IIFE bundle for the browser is available at `dist/index.min.js` with the global `SVGPathCommander`.
 
 ```ts
 import SVGPathCommander from "svg-path-commander";
@@ -32,4 +32,4 @@ Versions before 2.2.0:
 <script src="https://cdn.jsdelivr.net/npm/svg-path-commander/dist/svg-path-commander.js"></script>
 ```
 
-The UMD bundle exposes the library as the global `SVGPathCommander`.
+The IIFE bundle exposes the library as the global `SVGPathCommander`.

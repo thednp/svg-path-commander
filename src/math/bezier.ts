@@ -15,6 +15,7 @@ import type {
  * @see https://github.com/Pomax/bezierjs
  */
 
+/** The sample parameters of the 32-point Gauss-Legendre quadrature. */
 const Tvalues = [
   -0.06405689286260563, 0.06405689286260563, -0.1911188674736163, 0.1911188674736163,
   -0.3150426796961634, 0.3150426796961634, -0.4337935076260451, 0.4337935076260451,
@@ -35,8 +36,10 @@ const Cvalues = [
 ];
 
 /**
- * @param points
- * @returns
+ * Returns the derivative points of a Bézier, one list for every order.
+ *
+ * @param points - the control points of the Bézier
+ * @returns the derivative points of every order of the Bézier
  */
 const deriveBezier = (
   points: QuadPoints | CubicPoints,
@@ -58,8 +61,11 @@ const deriveBezier = (
 };
 
 /**
- * @param points
- * @param t
+ * Evaluates a Bézier at a parameter.
+ *
+ * @param points - the control points of the Bézier
+ * @param t - the parameter to evaluate at
+ * @returns the point of the Bézier at the parameter
  */
 const computeBezier = (points: DerivedQuadPoints | DerivedCubicPoints, t: number): DerivedPoint => {
   // shortcuts
@@ -241,6 +247,7 @@ const bezierLengthAtPoints = (
 /**
  * Builds the Bezier points array from a curve coordinates array.
  * @param curve cubic / quad bezier segment
+ * @returns the control points of the Bézier
  */
 const getBezierPoints = (curve: CubicCoordinates | QuadCoordinates): CubicPoints | QuadPoints => {
   const points = [] as unknown as CubicPoints | QuadPoints;
@@ -296,6 +303,7 @@ const getTAtBezierLength = (
 /**
  * Returns the length of CubicBezier / Quad segment.
  * @param curve cubic / quad bezier segment
+ * @returns the length of the segment
  */
 const getBezierLength = (curve: CubicCoordinates | QuadCoordinates): number => {
   const points = getBezierPoints(curve);
@@ -309,9 +317,11 @@ const CBEZIER_MINMAX_EPSILON = 0.00000001;
 
 /**
  * Returns the most extreme points in a Quad Bezier segment.
+ *
  * @param A an array which consist of X/Y values
+ * @returns the minimum and the maximum of the segment
+ * @see https://github.com/kpym/SVGPathy/blob/acd1a50c626b36d81969f6e98e8602e128ba4302/lib/box.js#L89
  */
-// https://github.com/kpym/SVGPathy/blob/acd1a50c626b36d81969f6e98e8602e128ba4302/lib/box.js#L89
 const minmaxQ = ([v1, cp, v2]: [number, number, number]): PointTuple => {
   const min = Math.min(v1, v2);
   const max = Math.max(v1, v2);
@@ -331,6 +341,7 @@ const minmaxQ = ([v1, cp, v2]: [number, number, number]): PointTuple => {
 /**
  * Returns the most extreme points in a Cubic Bezier segment.
  * @param A an array which consist of X/Y values
+ * @returns the minimum and the maximum of the segment
  * @see https://github.com/kpym/SVGPathy/blob/acd1a50c626b36d81969f6e98e8602e128ba4302/lib/box.js#L127
  */
 const minmaxC = ([v1, cp1, cp2, v2]: [number, number, number, number]): PointTuple => {

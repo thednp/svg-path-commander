@@ -1,5 +1,29 @@
 # Changelog
 
+## [2.4.6] - 2026-12-31
+
+### Fixed
+
+- `getPathArea()` closes every open sub-path with a straight line back to its start, the way the browser fills an open path — the area was the shoelace sum of the drawn segments alone, so the answer missed the closing line and changed with the position of the path, and `getDrawDirection()` could flip an open path by moving it. An open square answers its full area now, every sub-path is closed on its own, and a straight line still has no area.
+- `getPathBBox()` keeps both ends of a curve next to its extrema — the extremum of a quadratic replaced one of the two ends of the range whenever it coincided with the other end (a control point aligned with the start or the end point), so the box of a quadratic — or of the cubic converted from one — dropped the far end and did not contain the curve. The box spans the two ends and the extrema now.
+- `pathsIntersection()` counts every intersection once, whichever path comes second — a moveto of the second path fell through to the comparison with the last curve of the previous sub-path, so the intersections of that curve were counted twice and the answer depended on the order of the two paths. A moveto draws nothing and is skipped now:
+  ```js
+  SVGPathCommander.pathsIntersection("M-10 25H310", "M0 0H100V50H0ZM200 0H300V50H200Z", true);
+  // => 4 — the same count in both orders
+  ```
+- `equalize()` keeps the points of an open path in place — the alignment rotated the second path onto the first one even when the path was open, and the rotation shifts the sequence of the points, so the first point of the result was not the first point of the source and the morph moved the start of an open path. An open path is aligned only when its start and its end coincide now; a closed path rotates as before.
+- `equalize()` leaves a sub-path that only has a moveto out of the matching — a moveto without anything drawn after it was paired with a real contour, and the equalization threw because a single point cannot be split. The empty sub-path is dropped from the classification now, so the result is the equalization of the contours that draw something.
+- `getPolyPath()` accepts the `points` of a polygon or a polyline separated by more than one character — a comma followed by a space, two spaces or a newline left an empty entry between the numbers, the entry became a zero and every coordinate after it shifted, so `points="0, 0 100, 0"` drew the wrong shape. The runs of separators are collapsed now.
+- `getEllipsePath()` follows the auto rules of the radius of the `<ellipse>` element — a missing `rx` fell back to zero and a missing `ry` to that zero, so `<ellipse ry="5">` answered a path with no size. A missing radius takes the value of the other one now, the same rule `getRectanglePath()` follows for the `<rect>` element, and an explicit zero still answers no shape.
+
+### Performance
+
+- `splitCubicSegment()` allocates nothing per split — the de Casteljau interpolation built a point tuple for every one of its six midpoints; the coordinates are interpolated as scalars now, with the same result. The splitter is the hot path of the resampler, so the `arcLength` strategy of a morph allocates a fraction of what it did.
+
+### Changed
+
+- The browser bundle is an IIFE instead of a UMD — `dist/index.min.js` still exposes the global `SVGPathCommander` for a `<script>` tag and the `browser` field of `package.json` is unchanged, but the bundle carries no module-system wrapper anymore.
+
 ## [2.4.5] - 2026-12-29
 
 ### Fixed

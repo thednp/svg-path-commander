@@ -8,7 +8,7 @@ import type { NormalArray, PointTuple } from "../types.ts";
  * Samples points from a path to form a polygon approximation.
  * Collects endpoints of each segment (M start + ends of L/C/etc).
  *
- * @param path `PolygonPathArray` or `CurvePathArray`
+ * @param path - `PolygonPathArray` or `CurvePathArray`
  * @returns Array of [x, y] points
  */
 export function samplePolygon<T extends NormalArray>(path: T): PointTuple[] {

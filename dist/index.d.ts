@@ -688,18 +688,28 @@ declare const parsePathString: <T extends PathArray>(pathInput: string | T) => P
 /**
  * The `PathParser` is used by the `parsePathString` static method
  * to generate a `pathArray`.
- *
- * @param pathString - The SVG path string to parse
  */
 declare class PathParser {
+  /** The path segments parsed so far. */
   segments: PathArray | PathSegment[];
+  /** The path string being parsed. */
   pathValue: string;
+  /** The length of the path string. */
   max: number;
+  /** The index of the character being scanned. */
   index: number;
+  /** The number parameter being scanned. */
   param: number;
+  /** The index the current segment starts at. */
   segmentStart: number;
+  /** The values of the segment being built. */
   data: (string | number)[];
+  /** The error message of the parser, empty while the path is valid. */
   err: string;
+  /**
+   * @constructor
+   * @param pathString - The SVG path string to parse
+   */
   constructor(pathString: string);
 }
 /**
@@ -747,8 +757,8 @@ declare const isPathCommand: (code: number) => code is PathCommandNumber;
 /**
  * Checks if the character is a space.
  *
- * @param ch the character to check
- * @returns check result
+ * @param ch - the character to check
+ * @returns whether the character is a space
  */
 declare const isSpace: (ch: number) => ch is SpaceNumber;
 /**
@@ -926,8 +936,9 @@ declare const getSegmentOfPoint: <T extends PathArray>(path: string | T, point: 
 declare const isAbsoluteArray: (path: unknown) => path is AbsoluteArray;
 /**
  * Checks if a path is a polygon (only M, L, H, V, Z commands).
- * @param pathArray PathArray (pre-normalize if needed)
- * @returns boolean
+ *
+ * @param path - PathArray (pre-normalize if needed)
+ * @returns whether the path is a polygon
  */
 declare const isPolygonArray: (path: PathArray) => path is PolygonArray;
 /**
@@ -1022,7 +1033,7 @@ declare const isValidPath: (pathString: string) => boolean;
  * Samples points from a path to form a polygon approximation.
  * Collects endpoints of each segment (M start + ends of L/C/etc).
  *
- * @param path `PolygonPathArray` or `CurvePathArray`
+ * @param path - `PolygonPathArray` or `CurvePathArray`
  * @returns Array of [x, y] points
  */
 declare function samplePolygon<T extends NormalArray>(path: T): PointTuple[];
@@ -1076,13 +1087,15 @@ declare const shapeToPathArray: (element: ShapeTypes | ShapeOps) => false | Path
 declare const isMultiPath: <T extends PathArray>(path: string | T) => boolean;
 /**
  * Checks if a path is a polyline (only M, L, H, V commands).
- * @param pathArray PathArray (pre-normalize if needed)
- * @returns boolean
+ *
+ * @param path - PathArray (pre-normalize if needed)
+ * @returns whether the path is a polyline
  */
 declare function isPolylineArray(path: PathArray): path is PolylineArray;
 /**
  * Check if a PathArray is closed, which means its last segment is a Z.
- * @param path
+ *
+ * @param path - the path to check
  * @returns true if the path is closed
  */
 declare const isClosedPath: <T extends PathArray>(path: T) => boolean;

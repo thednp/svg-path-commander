@@ -2,7 +2,8 @@ import type { PathArray } from "../types.ts";
 
 /**
  * Check if a PathArray is closed, which means its last segment is a Z.
- * @param path
+ *
+ * @param path - the path to check
  * @returns true if the path is closed
  */
 export const isClosedPath = <T extends PathArray>(path: T): boolean => {

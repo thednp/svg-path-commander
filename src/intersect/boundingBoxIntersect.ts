@@ -1,8 +1,27 @@
 import type { BBoxMaxima } from "../types.ts";
 
+/**
+ * Tells if either end of a range falls within the other range.
+ *
+ * @param p1 - the first end of the range
+ * @param p2 - the second end of the range
+ * @param min - the minimum of the other range
+ * @param max - the maximum of the other range
+ * @returns whether an end of the range is inside the other
+ */
 const hasEndpointInRange = (p1: number, p2: number, min: number, max: number): boolean =>
   (p1 >= min && p1 <= max) || (p2 >= min && p2 <= max);
 
+/**
+ * Tells if the interior of one range starts inside the other, so the two
+ * ranges overlap without either end being inside the other.
+ *
+ * @param a1 - the first end of the first range
+ * @param a2 - the second end of the first range
+ * @param b1 - the first end of the second range
+ * @param b2 - the second end of the second range
+ * @returns whether the ranges overlap in their interiors
+ */
 const hasInteriorStart = (a1: number, a2: number, b1: number, b2: number): boolean =>
   (a1 < b2 && a1 > b1) || (b1 < a2 && b1 > a1);
 

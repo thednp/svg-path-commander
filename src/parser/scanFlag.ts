@@ -7,7 +7,7 @@ import type { PathParser } from "./pathParser.ts";
  *
  * @param path - The PathParser instance
  */
-export const scanFlag = (path: PathParser) => {
+export const scanFlag = (path: PathParser): void => {
   const { index, pathValue } = path;
   const code = pathValue.charCodeAt(index);
 

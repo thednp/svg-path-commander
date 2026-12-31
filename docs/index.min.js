@@ -80,6 +80,7 @@ const lineTools = {
 * Tools from bezier.js by Mike 'Pomax' Kamermans
 * @see https://github.com/Pomax/bezierjs
 */
+/** The sample parameters of the 32-point Gauss-Legendre quadrature. */
 const Tvalues = [
 	-.06405689286260563,
 	.06405689286260563,
@@ -134,8 +135,10 @@ const Cvalues = [
 	.0123412297999872
 ];
 /**
-* @param points
-* @returns
+* Returns the derivative points of a Bézier, one list for every order.
+*
+* @param points - the control points of the Bézier
+* @returns the derivative points of every order of the Bézier
 */
 const deriveBezier = (points) => {
 	const dpoints = [];
@@ -152,8 +155,11 @@ const deriveBezier = (points) => {
 	return dpoints;
 };
 /**
-* @param points
-* @param t
+* Evaluates a Bézier at a parameter.
+*
+* @param points - the control points of the Bézier
+* @param t - the parameter to evaluate at
+* @returns the point of the Bézier at the parameter
 */
 const computeBezier = (points, t) => {
 	if (t === 0) {
@@ -306,6 +312,7 @@ const bezierLengthAtPoints = (points, t) => {
 /**
 * Builds the Bezier points array from a curve coordinates array.
 * @param curve cubic / quad bezier segment
+* @returns the control points of the Bézier
 */
 const getBezierPoints = (curve) => {
 	const points = [];
@@ -349,6 +356,7 @@ const getTAtBezierLength = (curve, distance) => {
 /**
 * Returns the length of CubicBezier / Quad segment.
 * @param curve cubic / quad bezier segment
+* @returns the length of the segment
 */
 const getBezierLength = (curve) => {
 	const points = getBezierPoints(curve);
@@ -359,7 +367,10 @@ const getBezierLength = (curve) => {
 const CBEZIER_MINMAX_EPSILON = 1e-8;
 /**
 * Returns the most extreme points in a Quad Bezier segment.
+*
 * @param A an array which consist of X/Y values
+* @returns the minimum and the maximum of the segment
+* @see https://github.com/kpym/SVGPathy/blob/acd1a50c626b36d81969f6e98e8602e128ba4302/lib/box.js#L89
 */
 const minmaxQ = ([v1, cp, v2]) => {
 	const min = Math.min(v1, v2);
@@ -371,6 +382,7 @@ const minmaxQ = ([v1, cp, v2]) => {
 /**
 * Returns the most extreme points in a Cubic Bezier segment.
 * @param A an array which consist of X/Y values
+* @returns the minimum and the maximum of the segment
 * @see https://github.com/kpym/SVGPathy/blob/acd1a50c626b36d81969f6e98e8602e128ba4302/lib/box.js#L127
 */
 const minmaxC = ([v1, cp1, cp2, v2]) => {
@@ -509,8 +521,8 @@ const angleBetween = (v0, v1) => {
 * @param angle the ellipse rotation in degrees
 * @param LAF the large arc flag
 * @param SF the sweep flag
-* @param x2 the ending point X
-* @param y2 the ending point Y
+* @param x the ending point X
+* @param y the ending point Y
 * @returns properties specific to Arc segments
 */
 const getArcProps = (x1, y1, RX, RY, angle, LAF, SF, x, y) => {
@@ -589,12 +601,13 @@ const getArcProps = (x1, y1, RX, RY, angle, LAF, SF, x, y) => {
 *
 * @param x1 the starting point X
 * @param y1 the starting point Y
-* @param c1x the first control point X
-* @param c1y the first control point Y
-* @param c2x the second control point X
-* @param c2y the second control point Y
-* @param x2 the ending point X
-* @param y2 the ending point Y
+* @param RX the radius on X axis
+* @param RY the radius on Y axis
+* @param angle the ellipse rotation in degrees
+* @param LAF the large arc flag
+* @param SF the sweep flag
+* @param x the ending point X
+* @param y the ending point Y
 * @returns the length of the Arc segment
 */
 const getArcLength = (x1, y1, RX, RY, angle, LAF, SF, x, y) => {
@@ -613,8 +626,8 @@ const getArcLength = (x1, y1, RX, RY, angle, LAF, SF, x, y) => {
 * @param angle the ellipse rotation in degrees
 * @param LAF the large arc flag
 * @param SF the sweep flag
-* @param x2 the ending point X
-* @param y2 the ending point Y
+* @param x the ending point X
+* @param y the ending point Y
 * @param distance the distance along the arc
 * @returns a point along the Arc segment
 */
@@ -670,8 +683,8 @@ const getPointAtArcLength = (x1, y1, RX, RY, angle, LAF, SF, x, y, distance) => 
 * @param angle the ellipse rotation in degrees
 * @param LAF the large arc flag
 * @param SF the sweep flag
-* @param x2 the ending point X
-* @param y2 the ending point Y
+* @param x the ending point X
+* @param y the ending point Y
 * @returns the extrema of the Arc segment
 */
 const getArcBBox = (x1, y1, RX, RY, angle, LAF, SF, x, y) => {
@@ -1136,7 +1149,7 @@ const defaultOptions = {
 	round: 4
 };
 // src/parser/paramsCount.ts
-/** Segment params length */
+/** The number of parameters of every command, keyed by the command character. */
 const paramsCounts = {
 	a: 7,
 	c: 6,
@@ -1391,8 +1404,8 @@ const spaces = /* @__PURE__ */ new Set([
 /**
 * Checks if the character is a space.
 *
-* @param ch the character to check
-* @returns check result
+* @param ch - the character to check
+* @returns whether the character is a space
 */
 const isSpace = (ch) => {
 	return spaces.has(ch);
@@ -1515,10 +1528,12 @@ const scanSegment = (path) => {
 /**
 * The `PathParser` is used by the `parsePathString` static method
 * to generate a `pathArray`.
-*
-* @param pathString - The SVG path string to parse
 */
 var PathParser = class {
+	/**
+	* @constructor
+	* @param pathString - The SVG path string to parse
+	*/
 	constructor(pathString) {
 		this.segments = [];
 		this.pathValue = pathString;
@@ -2841,6 +2856,13 @@ const frameOf = (measure, offset = 0) => {
 	};
 	return getSegmentFrame(measure.geometry, measure.startX, measure.startY, measure.endX, measure.endY, offset, measure.length);
 };
+/**
+* Returns the properties of a measured segment at an offset into it.
+*
+* @param measure - the measure of the segment
+* @param offset - the length inside the segment
+* @returns the segment metadata and the frame of the path at the offset
+*/
 const getPropertiesFromMeasure = (measure, offset) => ({
 	segment: measure.segment,
 	index: measure.index,
@@ -2931,6 +2953,7 @@ const distanceEpsilon = 1e-7;
 * of its distance for a path-relative length precision.
 */
 const precisionShare = 1e-9;
+/** The absolute floor of the refinement precision, in length units. */
 const maxPrecisionFloor = 1e-6;
 /**
 * The number of samples of the coarse scan of a short path.
@@ -3402,8 +3425,9 @@ const isNormalizedArray = (path) => {
 // src/util/isPolygonArray.ts
 /**
 * Checks if a path is a polygon (only M, L, H, V, Z commands).
-* @param pathArray PathArray (pre-normalize if needed)
-* @returns boolean
+*
+* @param path - PathArray (pre-normalize if needed)
+* @returns whether the path is a polygon
 */
 const isPolygonArray = (path) => {
 	return isNormalizedArray(path) && path.every(([pc]) => "MLVHZ".includes(pc));
@@ -3696,7 +3720,7 @@ const isValidPath = (pathString) => {
 * Samples points from a path to form a polygon approximation.
 * Collects endpoints of each segment (M start + ends of L/C/etc).
 *
-* @param path `PolygonPathArray` or `CurvePathArray`
+* @param path - `PolygonPathArray` or `CurvePathArray`
 * @returns Array of [x, y] points
 */
 function samplePolygon(path) {
@@ -4133,8 +4157,9 @@ const isMultiPath = (path) => {
 // src/util/isPolylineArray.ts
 /**
 * Checks if a path is a polyline (only M, L, H, V commands).
-* @param pathArray PathArray (pre-normalize if needed)
-* @returns boolean
+*
+* @param path - PathArray (pre-normalize if needed)
+* @returns whether the path is a polyline
 */
 function isPolylineArray(path) {
 	return isNormalizedArray(path) && path.every(([pc]) => "MLVH".includes(pc));
@@ -4142,7 +4167,8 @@ function isPolylineArray(path) {
 // src/util/isClosedPath.ts
 /**
 * Check if a PathArray is closed, which means its last segment is a Z.
-* @param path
+*
+* @param path - the path to check
 * @returns true if the path is closed
 */
 const isClosedPath = (path) => {
@@ -4248,22 +4274,15 @@ const optimizePath = (pathInput, roundOption) => {
 	const allPathCommands = [];
 	let pathCommand = "M";
 	let prevCommand = "Z";
-	return iterate(path, (seg, i, lastX, lastY) => {
+	const shortPath = iterate(path, (seg, i, lastX, lastY) => {
 		optimParams.x = lastX;
 		optimParams.y = lastY;
-		let result = seg;
+		let shortSegment = seg;
 		pathCommand = seg[0];
 		allPathCommands[i] = pathCommand;
 		if (i) prevCommand = allPathCommands[i - 1];
 		const normalizedSegment = normalizeSegment(seg, optimParams, i ? prevCommand : null);
-		if (i) {
-			const shortSegment = shortenSegment(seg, normalizedSegment, optimParams, prevCommand);
-			const absSegment = roundSegment(shortSegment, round);
-			const absLength = segmentStringLength(absSegment);
-			const relativeSegment = relativizeSegment(shortSegment, i, lastX, lastY);
-			const relSegment = roundSegment(relativeSegment, round);
-			result = absLength < segmentStringLength(relSegment) ? absSegment : relSegment;
-		}
+		if (i) shortSegment = shortenSegment(seg, normalizedSegment, optimParams, prevCommand);
 		const seglen = normalizedSegment.length;
 		optimParams.x1 = +normalizedSegment[seglen - 2];
 		optimParams.y1 = +normalizedSegment[seglen - 1];
@@ -4274,7 +4293,11 @@ const optimizePath = (pathInput, roundOption) => {
 			optimParams.x2 = null;
 			optimParams.y2 = null;
 		}
-		return result;
+		return roundSegment(shortSegment, round);
+	});
+	return iterate(shortPath, (absSegment, i, lastX, lastY) => {
+		const relSegment = roundSegment(relativizeSegment(absSegment, i, lastX, lastY), round);
+		return segmentStringLength(absSegment) < segmentStringLength(relSegment) ? absSegment : relSegment;
 	});
 };
 // src/process/offsetNodes.ts
@@ -5537,21 +5560,63 @@ const douglasPeucker = (points, tolerance) => {
 	return points.map((_point, index) => index).filter((index) => keep[index]);
 };
 // src/process/fitCubic.ts
+/** The maximum number of the reparameterization iterations of one fit. */
 const MAX_ITERATIONS = 4;
+/**
+* Subtracts two points.
+*
+* @param a - the point to subtract from
+* @param b - the point to subtract
+* @returns the difference of the two points
+*/
 const subtract = (a, b) => ({
 	x: a.x - b.x,
 	y: a.y - b.y
 });
+/**
+* Adds two points.
+*
+* @param a - the first point
+* @param b - the second point
+* @returns the sum of the two points
+*/
 const add = (a, b) => ({
 	x: a.x + b.x,
 	y: a.y + b.y
 });
+/**
+* Scales a point by a value.
+*
+* @param point - the point to scale
+* @param value - the scaling factor
+* @returns the scaled point
+*/
 const scale = (point, value) => ({
 	x: point.x * value,
 	y: point.y * value
 });
+/**
+* Returns the dot product of two points.
+*
+* @param a - the first point
+* @param b - the second point
+* @returns the dot product of the points
+*/
 const dot = (a, b) => a.x * b.x + a.y * b.y;
+/**
+* Returns the distance between two points.
+*
+* @param a - the first point
+* @param b - the second point
+* @returns the distance between the points
+*/
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+/**
+* Normalizes a point into a unit vector, a zero point answers a zero vector.
+*
+* @param point - the point to normalize
+* @returns the unit vector of the point
+*/
 const normalize = (point) => {
 	const length = Math.hypot(point.x, point.y);
 	return length ? scale(point, 1 / length) : {
@@ -5559,20 +5624,55 @@ const normalize = (point) => {
 		y: 0
 	};
 };
+/**
+* Negates a point.
+*
+* @param point - the point to negate
+* @returns the negated point
+*/
 const negate = (point) => ({
 	x: -point.x,
 	y: -point.y
 });
+/**
+* Returns the chord-length parameters of a range of points — the normalized
+* cumulative distance of every point from the start of the range.
+*
+* @param points - the points to parameterize
+* @returns the parameter of every point, from 0 to 1
+*/
 const chordParameters = (points) => {
 	const parameters = [0];
 	for (let i = 1; i < points.length; i += 1) parameters.push(parameters[i - 1] + distance(points[i - 1], points[i]));
 	const total = parameters[parameters.length - 1];
 	return parameters.map((parameter) => parameter / total);
 };
+/**
+* Evaluates a cubic Bézier at a parameter.
+*
+* @param curve - the four control points of the Bézier
+* @param t - the parameter to evaluate at
+* @returns the point of the Bézier at the parameter
+*/
 const evaluate = (curve, t) => {
 	const u = 1 - t;
 	return add(add(scale(curve[0], u ** 3), scale(curve[1], 3 * u * u * t)), add(scale(curve[2], 3 * u * t * t), scale(curve[3], t ** 3)));
 };
+/**
+* Generates the control points of a cubic Bézier fitted to a range of
+* points, from the parameters and the end tangents of the range.
+*
+* A two point range is fitted with a single cubic whose handles are a
+* third of the chord; a longer range solves the least squares system of
+* the fit, and a degenerate system falls back to handles of a third of
+* the chord.
+*
+* @param points - the points to fit
+* @param parameters - the chord-length parameter of every point
+* @param leftTangent - the unit tangent at the start of the range
+* @param rightTangent - the unit tangent at the end of the range
+* @returns the four control points of the fitted Bézier
+*/
 const generateCurve = (points, parameters, leftTangent, rightTangent) => {
 	const first = points[0];
 	const last = points[points.length - 1];
@@ -5622,6 +5722,15 @@ const generateCurve = (points, parameters, leftTangent, rightTangent) => {
 		last
 	];
 };
+/**
+* Finds the biggest squared distance between a fitted curve and the points
+* it was fitted to, and the point to split the range at.
+*
+* @param points - the points the curve was fitted to
+* @param curve - the four control points of the fitted Bézier
+* @param parameters - the chord-length parameter of every point
+* @returns the biggest squared error and the index of the split point
+*/
 const findMaxError = (points, curve, parameters) => {
 	let error = 0;
 	let split = points.length >> 1;
@@ -5638,6 +5747,15 @@ const findMaxError = (points, curve, parameters) => {
 		split
 	};
 };
+/**
+* Refines the parameter of a point against a curve with one step of the
+* Newton-Raphson iteration.
+*
+* @param curve - the four control points of the fitted Bézier
+* @param point - the point to refine the parameter of
+* @param parameter - the current parameter of the point
+* @returns the refined parameter of the point
+*/
 const refineParameter = (curve, point, parameter) => {
 	const t = parameter;
 	const u = 1 - t;
@@ -5648,7 +5766,22 @@ const refineParameter = (curve, point, parameter) => {
 	const denominator = dot(q1, q1) + dot(q2, difference);
 	return denominator ? t - dot(q1, difference) / denominator : t;
 };
+/**
+* Refines the parameter of every interior point of a range against a
+* fitted curve, the end points keep their parameter.
+*
+* @param curve - the four control points of the fitted Bézier
+* @param points - the points the curve was fitted to
+* @param parameters - the current parameter of every point
+* @returns the refined parameter of every point
+*/
 const reparameterize = (curve, points, parameters) => parameters.map((parameter, index) => index === 0 || index === points.length - 1 ? parameter : refineParameter(curve, points[index], parameter));
+/**
+* Converts the fitted Bézier curves into cubic path segments.
+*
+* @param curves - the control points of every fitted Bézier
+* @returns the cubic path segments of the fitted curves
+*/
 const toSegments = (curves) => curves.map((curve) => [
 	"C",
 	curve[1].x,
@@ -5658,6 +5791,18 @@ const toSegments = (curves) => curves.map((curve) => [
 	curve[3].x,
 	curve[3].y
 ]);
+/**
+* Fits a range of points with cubic Bézier segments, within a tolerance.
+*
+* The range is fitted with one cubic first; when the fit is not within
+* the tolerance, the parameters are refined a few times and the fit is
+* retried, and a range that still does not fit is split at its worst
+* point and the two halves are fitted on their own.
+*
+* @param points - the points to fit, at least two of them
+* @param tolerance - the maximum distance between the result and the source
+* @returns the cubic segments of the fitted curves
+*/
 const fitCubic = (points, tolerance) => {
 	const error = tolerance * tolerance;
 	const curves = [];
@@ -5938,9 +6083,9 @@ function splitLineToCount(x1, y1, x2, y2, count) {
 * For a triangle path "M0,0 L600,300 L0,600 Z" we have 3 equal lines,
 * we can easily do 4 splits per line and go to town, however, most triangles
 * are not even so we need to take side lengths into account.
-* @param path The target PathArray
-* @param target The total amount of sub-segments
-* @returns an array of numbers reprezenting the sub-segment count for each segment
+* @param path - The target PathArray
+* @param target - The total amount of sub-segments
+* @returns an array of numbers representing the sub-segment count for each segment
 */
 function getPathSplits(path, target) {
 	if (!Number.isFinite(target)) throw new TypeError(`${error}: target must be a finite number`);
@@ -6118,8 +6263,8 @@ function splitCurvePathToCount(path, target) {
 * The rotation starts at the end of the segment at `idx` and continues with the
 * following segments, wrapping around the end of the path.
 *
-* @param a PathArray (M + L/C + optional Z) — must be single subpath, normalized
-* @param idx the index of the segment the rotation starts at
+* @param a - PathArray (M + L/C + optional Z) — must be single subpath, normalized
+* @param idx - the index of the segment the rotation starts at
 * @returns PathArray — the rotation of the path
 */
 function getRotation(a, idx) {
@@ -6139,6 +6284,15 @@ function getRotation(a, idx) {
 	}
 	return path;
 }
+/**
+* Returns the squared distance between two segments, computed from every
+* corresponding coordinate — the end points of the commands and the
+* control points of the curves alike.
+*
+* @param a - the first segment
+* @param b - the second segment
+* @returns the sum of the squared differences of the coordinates
+*/
 const getSegmentDistanceSquared = (a, b) => {
 	let distance = 0;
 	for (let i = 1; i < a.length; i += 1) {
@@ -6147,6 +6301,16 @@ const getSegmentDistanceSquared = (a, b) => {
 	}
 	return distance;
 };
+/**
+* Returns the squared distance between the start points of two rotations —
+* the last two coordinates of a segment are the point the rotation at that
+* segment starts at, and the last two coordinates of a moveto are the start
+* of the path, so this is the first term of the distance sum of a rotation.
+*
+* @param a - the first segment
+* @param b - the second segment
+* @returns the squared distance between the start points
+*/
 const getStartDistanceSquared = (a, b) => {
 	const dx = Number(a[a.length - 2]) - Number(b[b.length - 2]);
 	const dy = Number(a[a.length - 1]) - Number(b[b.length - 1]);
@@ -6214,8 +6378,9 @@ const getBestRotationIndex = (pathA, pathB) => {
 *
 * Works with both polygon (L) and curve (C) arrays.
 *
-* @param pathA PathArray to rotate (will be modified in rotation options)
-* @param pathB PathArray reference (fixed)
+* @param pathA - the path to rotate
+* @param pathB - the reference path
+* @param computedRotations - the rotations to pick from, computed ahead of time
 * @returns PathArray — best rotation of pathA
 */
 function getRotatedPath(pathA, pathB, computedRotations) {
@@ -6616,6 +6781,7 @@ const resamplePath = (pathInput, count, mode = "line") => {
 	return result;
 };
 // src/morph/equalizeSegments.ts
+/** The default options of the segments equalization. */
 const equalizeSegmentsDefaults = {
 	mode: "auto",
 	strategy: "segment",
@@ -6809,7 +6975,26 @@ const isPointInsideBBox = (bbox, [x, y]) => {
 	return x >= minX && x <= maxX && y >= minY && y <= maxY;
 };
 // src/intersect/boundingBoxIntersect.ts
+/**
+* Tells if either end of a range falls within the other range.
+*
+* @param p1 - the first end of the range
+* @param p2 - the second end of the range
+* @param min - the minimum of the other range
+* @param max - the maximum of the other range
+* @returns whether an end of the range is inside the other
+*/
 const hasEndpointInRange = (p1, p2, min, max) => p1 >= min && p1 <= max || p2 >= min && p2 <= max;
+/**
+* Tells if the interior of one range starts inside the other, so the two
+* ranges overlap without either end being inside the other.
+*
+* @param a1 - the first end of the first range
+* @param a2 - the second end of the first range
+* @param b1 - the first end of the second range
+* @param b2 - the second end of the second range
+* @returns whether the ranges overlap in their interiors
+*/
 const hasInteriorStart = (a1, a2, b1, b2) => a1 < b2 && a1 > b1 || b1 < a2 && b1 > a1;
 /**
 * Checks if two bounding boxes intersect.
@@ -6862,6 +7047,18 @@ const createPlaceholder = ([atx, aty]) => {
 	];
 };
 // src/morph/matchPaths.ts
+/**
+* Returns the best match of a target feature from a list of candidates.
+*
+* A candidate whose center overlaps the target and whose bounding box
+* intersects it wins — the one with the smallest center distance among
+* the overlapping candidates — and the match is removed from the list. A
+* target without an overlapping candidate answers `null`.
+*
+* @param target - the feature to match
+* @param candidates - the features to pick from, the match is removed from the list
+* @returns the best match, or `null` when no candidate overlaps
+*/
 function getBestMatch(target, candidates) {
 	const targetBBox = target.bbox;
 	const potentialCandidates = [];
@@ -6933,9 +7130,12 @@ function matchPathFeatures(fromPaths, toPaths) {
 		unmatchedTo: to
 	};
 }
-// src/morph/classifyPaths.ts
-/** Tells if a path has more than a moveto, a `Z` after it doesn't draw a shape. */
+// src/util/hasShape.ts
+/**
+* Tells if a path has more than a moveto, a `Z` after it doesn't draw a shape.
+*/
 const hasShape = (path) => path.some(([command]) => command !== "M" && command !== "Z");
+// src/morph/classifyPaths.ts
 /**
 * Classifies paths into outer (containing) and inner (hole) paths.
 *
@@ -6976,6 +7176,7 @@ const classifyPaths = (paths) => {
 	};
 };
 // src/morph/equalizePaths.ts
+/** The default options of the paths equalization. */
 const equalizePathsDefaults = {
 	mode: "auto",
 	strategy: "segment",
@@ -6983,11 +7184,24 @@ const equalizePathsDefaults = {
 	roundValues: 4,
 	sampleSize: 10
 };
+/**
+* Returns the biggest outer contour of a set of path features.
+*
+* @param outers - the outer contours to pick from
+* @returns the biggest outer contour, if there is one
+*/
 const getPrimaryOuter = (outers) => {
 	let primary;
 	for (const outer of outers) if (!primary || outer.size > primary.size) primary = outer;
 	return primary;
 };
+/**
+* Returns the draw direction of the primary outer contour of a set of
+* path features.
+*
+* @param outers - the outer contours to read the direction from
+* @returns the sign of the area of the primary outer contour
+*/
 const getOuterDirection = (outers) => {
 	const primary = getPrimaryOuter(outers);
 	if (!primary) return 0;
@@ -7078,6 +7292,7 @@ const equalizePaths = (pathInput1, pathInput2, initialCfg = {}) => {
 	return [equalizedPairs.map((p) => p[0]).flat(), equalizedPairs.map((p) => p[1]).flat()];
 };
 // src/morph/equalize.ts
+/** The default options of the equalization. */
 const equalizeDefaults = {
 	points: "auto",
 	strategy: "segment",
@@ -7158,6 +7373,23 @@ const equalize = (pathInput1, pathInput2, initialCfg = {}) => {
 	});
 };
 // src/intersect/interHelper.ts
+/**
+* Returns the intersection point of two straight lines, each given as two
+* points, when the point sits on both of the segments.
+*
+* Parallel lines, segments that do not cross and crossing points outside
+* of either segment answer nothing.
+*
+* @param x1 - the x coordinate of the start of the first segment
+* @param y1 - the y coordinate of the start of the first segment
+* @param x2 - the x coordinate of the end of the first segment
+* @param y2 - the y coordinate of the end of the first segment
+* @param x3 - the x coordinate of the start of the second segment
+* @param y3 - the y coordinate of the start of the second segment
+* @param x4 - the x coordinate of the end of the second segment
+* @param y4 - the y coordinate of the end of the second segment
+* @returns the intersection point, or `undefined` when the segments do not cross
+*/
 const intersect = (x1, y1, x2, y2, x3, y3, x4, y4) => {
 	if (Math.max(x1, x2) < Math.min(x3, x4) || Math.min(x1, x2) > Math.max(x3, x4) || Math.max(y1, y2) < Math.min(y3, y4) || Math.min(y1, y2) > Math.max(y3, y4)) return;
 	const nx = (x1 * y2 - y1 * x2) * (x3 - x4) - (x1 - x2) * (x3 * y4 - y3 * x4), ny = (x1 * y2 - y1 * x2) * (y3 - y4) - (y1 - y2) * (x3 * y4 - y3 * x4), denominator = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);

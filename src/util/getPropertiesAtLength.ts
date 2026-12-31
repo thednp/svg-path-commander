@@ -47,6 +47,13 @@ const frameOf = (measure: SegmentMeasure | undefined, offset = 0): PathFrame => 
   );
 };
 
+/**
+ * Returns the properties of a measured segment at an offset into it.
+ *
+ * @param measure - the measure of the segment
+ * @param offset - the length inside the segment
+ * @returns the segment metadata and the frame of the path at the offset
+ */
 export const getPropertiesFromMeasure = (
   measure: SegmentMeasure,
   offset: number,

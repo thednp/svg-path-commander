@@ -41,7 +41,7 @@ Keep the `paths` filters of all three workflows in sync when adding a file that 
 
 - **Language:** TypeScript (strict, ES2020 target, `allowImportingTsExtensions`)
 - **Package manager:** vite-plus aka vp — dependencies are pinned through the `catalog:` in `pnpm-workspace.yaml`
-- **Build:** tsdown via `vp pack` (ESM + UMD outputs), wired through `vite.config.ts`
+- **Build:** tsdown via `vp pack` (ESM + IIFE outputs), wired through `vite.config.ts`
 - **Test:** Vitest 5 in **browser mode** (Playwright + Chromium, headless) + Istanbul coverage (`test/class.test.ts`, `test/static.test.ts`)
 - **Lint/Format:** Vite+ (oxlint / oxfmt via `vp check` and `vp fmt src`);
 - **Dependency:** `@thednp/dommatrix` `^3.1.7` (DOMMatrix shim)
@@ -226,12 +226,12 @@ all work on copies, and the transform origin is copied before it is written to.
 
 ## Build Outputs
 
-| File                | Description                                              |
-| ------------------- | -------------------------------------------------------- |
-| `dist/index.min.js` | UMD bundle (minified, browser-ready, includes dommatrix) |
-| `dist/index.js`     | ESM bundle (tree-shakeable, neutral platform)            |
-| `dist/util.js`      | Every standalone tool (tree-shakeable)                   |
-| `dist/index.d.ts`   | Type declarations                                        |
+| File                | Description                                               |
+| ------------------- | --------------------------------------------------------- |
+| `dist/index.min.js` | IIFE bundle (minified, browser-ready, includes dommatrix) |
+| `dist/index.js`     | ESM bundle (tree-shakeable, neutral platform)             |
+| `dist/util.js`      | Every standalone tool (tree-shakeable)                    |
+| `dist/index.d.ts`   | Type declarations                                         |
 
 The main and utility entry points are built on their own, so a bundle never depends on a chunk of
 another one.

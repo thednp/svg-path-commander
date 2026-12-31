@@ -118,8 +118,8 @@ const angleBetween = (v0: Point, v1: Point): number => {
  * @param angle the ellipse rotation in degrees
  * @param LAF the large arc flag
  * @param SF the sweep flag
- * @param x2 the ending point X
- * @param y2 the ending point Y
+ * @param x the ending point X
+ * @param y the ending point Y
  * @returns properties specific to Arc segments
  */
 const getArcProps = (
@@ -243,12 +243,13 @@ const getArcProps = (
  *
  * @param x1 the starting point X
  * @param y1 the starting point Y
- * @param c1x the first control point X
- * @param c1y the first control point Y
- * @param c2x the second control point X
- * @param c2y the second control point Y
- * @param x2 the ending point X
- * @param y2 the ending point Y
+ * @param RX the radius on X axis
+ * @param RY the radius on Y axis
+ * @param angle the ellipse rotation in degrees
+ * @param LAF the large arc flag
+ * @param SF the sweep flag
+ * @param x the ending point X
+ * @param y the ending point Y
  * @returns the length of the Arc segment
  */
 const getArcLength = (
@@ -281,8 +282,8 @@ const getArcLength = (
  * @param angle the ellipse rotation in degrees
  * @param LAF the large arc flag
  * @param SF the sweep flag
- * @param x2 the ending point X
- * @param y2 the ending point Y
+ * @param x the ending point X
+ * @param y the ending point Y
  * @param distance the distance along the arc
  * @returns a point along the Arc segment
  */
@@ -367,8 +368,8 @@ const getPointAtArcLength = (
  * @param angle the ellipse rotation in degrees
  * @param LAF the large arc flag
  * @param SF the sweep flag
- * @param x2 the ending point X
- * @param y2 the ending point Y
+ * @param x the ending point X
+ * @param y the ending point Y
  * @returns the extrema of the Arc segment
  */
 const getArcBBox = (

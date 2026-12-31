@@ -9,7 +9,7 @@ import type { PathParser } from "./pathParser.ts";
  *
  * @param path - The PathParser instance
  */
-export const scanParam = (path: PathParser) => {
+export const scanParam = (path: PathParser): void => {
   const { max, pathValue, index: start } = path;
   let index = start;
   let hasCeiling = false;

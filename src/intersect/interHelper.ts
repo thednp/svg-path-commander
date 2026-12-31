@@ -9,6 +9,23 @@ import distanceEpsilon from "../util/distanceEpsilon.ts";
 import { roundTo } from "../math/roundTo.ts";
 import { boundingBoxIntersect } from "./boundingBoxIntersect.ts";
 
+/**
+ * Returns the intersection point of two straight lines, each given as two
+ * points, when the point sits on both of the segments.
+ *
+ * Parallel lines, segments that do not cross and crossing points outside
+ * of either segment answer nothing.
+ *
+ * @param x1 - the x coordinate of the start of the first segment
+ * @param y1 - the y coordinate of the start of the first segment
+ * @param x2 - the x coordinate of the end of the first segment
+ * @param y2 - the y coordinate of the end of the first segment
+ * @param x3 - the x coordinate of the start of the second segment
+ * @param y3 - the y coordinate of the start of the second segment
+ * @param x4 - the x coordinate of the end of the second segment
+ * @param y4 - the y coordinate of the end of the second segment
+ * @returns the intersection point, or `undefined` when the segments do not cross
+ */
 const intersect = (
   x1: number,
   y1: number,

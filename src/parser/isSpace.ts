@@ -20,10 +20,9 @@ const spaces = new Set<number>([
 /**
  * Checks if the character is a space.
  *
- * @param ch the character to check
- * @returns check result
+ * @param ch - the character to check
+ * @returns whether the character is a space
  */
-
 export const isSpace = (ch: number): ch is SpaceNumber => {
   return spaces.has(ch);
 };

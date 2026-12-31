@@ -3,14 +3,32 @@ import { isPointInsideBBox } from "../intersect/isPointInsideBBox.ts";
 import { boundingBoxIntersect } from "../intersect/boundingBoxIntersect.ts";
 import { createPlaceholder } from "./createPlaceholder.ts";
 
+/** The score of a candidate of the path matching. */
 interface CandidateScore {
+  /** the index of the candidate in the list it comes from */
   index: number;
+  /** whether the center of one bounding box lies inside the other */
   hasOverlap: boolean;
+  /** whether the bounding boxes of the two paths intersect */
   boxIntersect: boolean;
+  /** the relative difference of the sizes of the two paths */
   sizeDifference: number;
+  /** the distance between the centers of the two paths */
   centeredDistance: number;
 }
 
+/**
+ * Returns the best match of a target feature from a list of candidates.
+ *
+ * A candidate whose center overlaps the target and whose bounding box
+ * intersects it wins — the one with the smallest center distance among
+ * the overlapping candidates — and the match is removed from the list. A
+ * target without an overlapping candidate answers `null`.
+ *
+ * @param target - the feature to match
+ * @param candidates - the features to pick from, the match is removed from the list
+ * @returns the best match, or `null` when no candidate overlaps
+ */
 function getBestMatch(target: PathFeature, candidates: PathFeature[]): PathFeature | null {
   const targetBBox = target.bbox;
 
