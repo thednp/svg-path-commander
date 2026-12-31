@@ -2961,6 +2961,18 @@ describe("S/s shorthand and arc bounds fixes", () => {
     expect(mismatches).to.deep.equal([]);
   });
 
+  test("Can optimize a path without adding up the rounding errors", () => {
+    const { optimizePath, pathToAbsolute } = SVGPathCommander;
+    const line = "M0 0L10.4 10.4L20.8 20.8L31.2 31.2L41.6 41.6";
+    expect(pathToString(optimizePath(line, 0))).to.equal("M0 0l10 10l11 11l10 10l11 11");
+
+    const path =
+      "M1.26 1.26c1.14 0 2.24 1.14 2.24 2.24v2.24h2.24s2.24 0 2.24 2.24zm3.14 3.14l3.14 3.14l3.14 -3.14";
+    expect(pathToString(pathToAbsolute(optimizePath(path, 1)), 1)).to.equal(
+      pathToString(pathToAbsolute(path), 1),
+    );
+  });
+
   test("Can optimize a cubic without rewriting it as a smooth cubic", () => {
     const path = "M0 0C5 5 10 10 10 10C40 -50 10 10 30 10";
     const optimized = pathToString(SVGPathCommander.optimizePath(path));

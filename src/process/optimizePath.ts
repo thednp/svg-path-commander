@@ -37,10 +37,10 @@ export const optimizePath = <T extends string | PathArray>(
   let pathCommand = "M" as PathCommand;
   let prevCommand = "Z" as PathCommand;
 
-  return iterate(path, (seg, i, lastX, lastY) => {
+  const shortPath = iterate(path, (seg, i, lastX, lastY) => {
     optimParams.x = lastX;
     optimParams.y = lastY;
-    let result: PathSegment = seg;
+    let shortSegment: PathSegment = seg;
     pathCommand = seg[0];
 
     // Save current path command
@@ -51,18 +51,12 @@ export const optimizePath = <T extends string | PathArray>(
     }
     const normalizedSegment = normalizeSegment(seg, optimParams, i ? prevCommand : null);
     if (i) {
-      const shortSegment = shortenSegment(
+      shortSegment = shortenSegment(
         seg as AbsoluteSegment,
         normalizedSegment,
         optimParams,
         prevCommand,
       );
-      const absSegment = roundSegment(shortSegment, round);
-      const absLength = segmentStringLength(absSegment);
-      const relativeSegment = relativizeSegment(shortSegment, i, lastX, lastY);
-      const relSegment = roundSegment(relativeSegment, round);
-      const relLength = segmentStringLength(relSegment);
-      result = absLength < relLength ? absSegment : relSegment;
     }
 
     const seglen = normalizedSegment.length;
@@ -77,6 +71,16 @@ export const optimizePath = <T extends string | PathArray>(
       optimParams.y2 = null;
     }
 
-    return result;
+    return roundSegment(shortSegment, round);
+  });
+
+  // the relative values start from the rounded current point, otherwise the
+  // rounding errors add up along the path
+  return iterate(shortPath, (absSegment, i, lastX, lastY) => {
+    const relSegment = roundSegment(relativizeSegment(absSegment, i, lastX, lastY), round);
+
+    return segmentStringLength(absSegment) < segmentStringLength(relSegment)
+      ? absSegment
+      : relSegment;
   });
 };
