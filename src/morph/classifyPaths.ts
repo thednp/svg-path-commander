@@ -5,6 +5,10 @@ import { isPolygonArray } from "../util/isPolygonArray.ts";
 import { isPolylineArray } from "../util/isPolylineArray.ts";
 import { isPointInsideBBox } from "../intersect/isPointInsideBBox.ts";
 
+/** Tells if a path has more than a moveto, a `Z` after it doesn't draw a shape. */
+const hasShape = (path: NormalArray): boolean =>
+  path.some(([command]) => command !== "M" && command !== "Z");
+
 /**
  * Classifies paths into outer (containing) and inner (hole) paths.
  *
@@ -12,7 +16,7 @@ import { isPointInsideBBox } from "../intersect/isPointInsideBBox.ts";
  * same set. The winding of a contour is not used for the classification:
  * the shoelace sign only tells the direction of the contour, and in the
  * SVG coordinate system (y pointing down) the usual outer contour has a
- * *negative* signed area.
+ * *negative* signed area. A path with only a moveto is left out.
  *
  * @param paths - Array of normalized path arrays to classify
  * @returns Object with `outers` (containing shapes) and `inners` (holes)
@@ -23,7 +27,7 @@ export const classifyPaths = (
   outers: PathFeature[];
   inners: PathFeature[];
 } => {
-  const features: PathFeature[] = paths.map((path) => {
+  const features: PathFeature[] = paths.filter(hasShape).map((path) => {
     const signedArea = -getPathArea(path);
     const bbox = getPathBBox(path);
     return {

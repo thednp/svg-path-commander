@@ -1714,6 +1714,15 @@ describe("SVGPathCommander Static Methods", () => {
       expect(getPathArea(eq2)).to.be.below(0);
     });
 
+    test(`Can do equalize with a sub-path that only has a moveto`, () => {
+      const { equalize } = SVGPathCommander;
+      const source = "M0 0H10V10Z";
+      const target = "M0 0H5V10Z";
+      const expected = equalize(source, target);
+      expect(equalize(`${source}M20 20`, target)).to.deep.equal(expected);
+      expect(equalize(`M5 5${source}`, `${target}M4 4Z`)).to.deep.equal(expected);
+    });
+
     test(`Can do equalizePaths with the reverse false option`, () => {
       const { getDrawDirection } = SVGPathCommander;
       const opposite = "M0 0L10 0L10 10L0 10Z";
