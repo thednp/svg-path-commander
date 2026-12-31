@@ -59,7 +59,7 @@
     "test:ui": "vp test --ui --watch",
     "format": "vp fmt src test",
     "build": "vp pack && vpr copy-docs",
-    "copy-docs": "cp dist/index.js docs/index.min.js && cp dist/index.js.map docs/index.min.js.map",
+    "copy-docs": "cp dist/index.min.js docs/index.min.js && cp dist/index.min.js.map docs/index.min.js.map",
     "prepublishOnly": "vp up --latest && vpr build && vp check --fix",
     "dev": "vp dev docs --port 3000",
     "bench": "node scripts/bench.js"
