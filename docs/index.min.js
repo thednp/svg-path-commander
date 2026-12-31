@@ -5831,12 +5831,19 @@ const fixPath = (pathInput) => {
 * @returns Array of two cubic segments, each as [x1,y1, x2,y2, x3,y3, x4,y4]
 */
 function splitCubicSegment(x1, y1, x2, y2, x3, y3, x4, y4, t) {
-	const [px01, py01] = midPoint([x1, y1], [x2, y2], t);
-	const [px12, py12] = midPoint([x2, y2], [x3, y3], t);
-	const [px23, py23] = midPoint([x3, y3], [x4, y4], t);
-	const [cx0, cy0] = midPoint([px01, py01], [px12, py12], t);
-	const [cx1, cy1] = midPoint([px12, py12], [px23, py23], t);
-	const [px, py] = midPoint([cx0, cy0], [cx1, cy1], t);
+	const lerp = (a, b) => a + (b - a) * t;
+	const px01 = lerp(x1, x2);
+	const py01 = lerp(y1, y2);
+	const px12 = lerp(x2, x3);
+	const py12 = lerp(y2, y3);
+	const px23 = lerp(x3, x4);
+	const py23 = lerp(y3, y4);
+	const cx0 = lerp(px01, px12);
+	const cy0 = lerp(py01, py12);
+	const cx1 = lerp(px12, px23);
+	const cy1 = lerp(py12, py23);
+	const px = lerp(cx0, cx1);
+	const py = lerp(cy0, cy1);
 	return [[
 		x1,
 		y1,
@@ -6927,6 +6934,8 @@ function matchPathFeatures(fromPaths, toPaths) {
 	};
 }
 // src/morph/classifyPaths.ts
+/** Tells if a path has more than a moveto, a `Z` after it doesn't draw a shape. */
+const hasShape = (path) => path.some(([command]) => command !== "M" && command !== "Z");
 /**
 * Classifies paths into outer (containing) and inner (hole) paths.
 *
@@ -6934,13 +6943,13 @@ function matchPathFeatures(fromPaths, toPaths) {
 * same set. The winding of a contour is not used for the classification:
 * the shoelace sign only tells the direction of the contour, and in the
 * SVG coordinate system (y pointing down) the usual outer contour has a
-* *negative* signed area.
+* *negative* signed area. A path with only a moveto is left out.
 *
 * @param paths - Array of normalized path arrays to classify
 * @returns Object with `outers` (containing shapes) and `inners` (holes)
 */
 const classifyPaths = (paths) => {
-	const features = paths.map((path) => {
+	const features = paths.filter(hasShape).map((path) => {
 		const signedArea = -getPathArea(path);
 		const bbox = getPathBBox(path);
 		return {
