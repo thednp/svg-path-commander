@@ -298,3 +298,7 @@ release. Add a tool name to select part of the graph. For example, run
   removed from the tree, **rename it to `<name>-bak.<ext>`** (e.g. `foo.ts` →
   `foo-bak.ts`) and leave it in place. The `-bak` suffix is the only sanctioned
   way to retire a file; the repo may be scanned for history or references later.
+
+## Never delete folders
+
+- **Never delete folders.** To retire a folder, move it to `experiments/backup-<SHORT_DATE>/` at the repository root (e.g. `experiments/backup-31-12-2026/`) instead of deleting it — create the dated folder if needed; if a same-date backup folder already exists, add a descriptive suffix (e.g. `backup-31-12-2026-old-src`). This prevents accidentally destroying weeks or months of work with a single `rm -rf`.
